@@ -39,6 +39,15 @@ def test_hold_flat_after_2037():
         grids.intensity("Thailand", s, 2038, beyond="error")
 
 
+def test_china_frozen_at_2037_by_default():
+    s = CHINA_GRID["reference"]
+    g37 = grids.intensity("China", s, 2037)
+    assert np.allclose(grids.intensity("China", s, [2040, 2050, 2056]), g37)
+    full = grids.intensity("China", s, 2045, beyond="full_path")
+    assert full < g37  # the path itself keeps falling
+    assert grids.intensity("China", s, 2056, beyond="full_path") == grids.intensity("China", s, 2050, beyond="full_path")
+
+
 def test_before_path_raises():
     with pytest.raises(grids.GridError):
         grids.intensity("Thailand", THAI_GRID["main"], 2020)

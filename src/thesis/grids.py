@@ -8,7 +8,8 @@ ratios are relative to 2025 (a conservative limitation; see CLAUDE.md). Ratios c
 data/grid_paths.csv. Paths are always used as ratios,
 never as absolute levels (IEA values are direct CO2; anchors are lifecycle).
 
-Years past a path's last year follow `beyond` (default: hold the last year flat).
+Years after 2037 follow `beyond` (default: every path, Thai and Chinese, frozen at its
+2037 value so the comparison is symmetric; see scenarios.BeyondPath).
 Scenario "flat" gives ratio 1 in every year, i.e. the constant-grid case.
 """
 
@@ -21,11 +22,24 @@ import numpy as np
 import pandas as pd
 
 from thesis import params
-from thesis.scenarios import DEFAULT_BEYOND_PATH, FLAT, BeyondPath
+from thesis.scenarios import (
+    CHINA_GRID,
+    DEFAULT_BEYOND_PATH,
+    FLAT,
+    GRID_FREEZE_YEAR,
+    THAI_GRID,
+    BeyondPath,
+)
 
 GRID_PATHS_PATH = params.DATA_DIR / "grid_paths.csv"
 
 ANCHORS = {"China": "P16", "Thailand": "P19"}
+_ALIASES = {"China": CHINA_GRID, "Thailand": THAI_GRID}
+
+
+def resolve(country: str, scenario: str) -> str:
+    """Map a friendly name ("main", "reference", ...) to its csv scenario key."""
+    return _ALIASES.get(country, {}).get(scenario, scenario)
 
 
 class GridError(KeyError, ValueError):
@@ -60,6 +74,7 @@ def scenarios(country: str) -> list[str]:
     return sorted(df.loc[df["country"] == country, "scenario"].unique()) + [FLAT]
 
 
+@lru_cache(maxsize=None)
 def _path(country: str, scenario: str) -> pd.Series:
     df = load_paths()
     g = df[(df["country"] == country) & (df["scenario"] == scenario)]
@@ -86,6 +101,7 @@ def ratio(
 ):
     """Ratio to the anchor in `year` (int or array-like)."""
     years = np.asarray(year, dtype=int)
+    scenario = resolve(country, scenario)
     if scenario == FLAT:
         anchor(country)  # validates country
         out = np.ones(years.shape, dtype=float)
@@ -95,10 +111,11 @@ def ratio(
     first, last = s.index[0], s.index[-1]
     if np.any(years < first):
         raise GridError(f"{country}/{scenario} starts in {first}; asked for {years.min()}")
-    if np.any(years > last):
-        if BeyondPath(beyond) is BeyondPath.ERROR:
-            raise GridError(f"{country}/{scenario} ends in {last}; asked for {years.max()}")
-        years = np.minimum(years, last)  # hold last year flat
+    mode = BeyondPath(beyond)
+    if mode is BeyondPath.ERROR and np.any(years > last):
+        raise GridError(f"{country}/{scenario} ends in {last}; asked for {years.max()}")
+    cap = min(last, GRID_FREEZE_YEAR) if mode is BeyondPath.HOLD_FLAT else last
+    years = np.minimum(years, cap)  # hold flat after the cap
     out = s.reindex(years.ravel()).to_numpy().reshape(years.shape)
     return float(out) if out.ndim == 0 else out
 

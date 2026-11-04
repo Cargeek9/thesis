@@ -22,8 +22,11 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 
 - d_t: km driven in year t (age-dependent, P57); e_I,t: incumbent g/km (well-to-wheel);
   eta_t: Dolphin kWh/km (P03); g_TH(t): Thai grid intensity (P19 x grid path ratio).
-- Production, China-built:  M_CN(s) = M0 * [(1 - alpha) + alpha * g_CN(s) / g_CN(t0)]
-- Production, Thai-built:   M_TH(s) = M0 * [(1 - alpha) + alpha * g_TH(s) / g_CN(t0)] + delta_other
+- Production, China-built:  M_CN(s) = M0 * [(1 - alpha) + alpha * g_CN(s) / P16]
+- Production, Thai-built:   M_TH(s) = M0 * [(1 - alpha) + alpha * g_TH(s) / P16] + delta_other
+- The denominator is P16 (China 2024, 0.5777 kg/kWh), the grid vintage M0 represents. It is
+  the same in every China scenario, so M_TH does not depend on the China case, and
+  M_CN(2026) comes out slightly below M0.
 - alpha (electricity share of production emissions) and delta_other are threshold
   parameters swept over ranges, not point estimates.
 - Individual model formal structure: Kim et al. (2003) dynamic program, adapted so the first
@@ -65,16 +68,56 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 ## Modeling decisions (Luke, 2026-11-04)
 
 - Units: code works in grams of CO2e and per-km consumption; params.py converts on load.
-- Incumbent age in t0 is an input: sweep 0 to 20, default 10 for headline examples
-  (average Thai passenger car is over 10 years old).
+- Service life L (P66): default 20 (ICCT; consistent with Thailand's old fleet), 16 as a
+  sensitivity. Report both.
+- Incumbent age in t0 is an input: sweep 0 to L - 1, default 10 for headline examples
+  (average Thai passenger car is over 10 years old). Maximum car age is L: the incumbent
+  must retire at age L, and every new car is held at most L years.
 - P57 mileage is floored at 0 km, with a warning whenever the floor is hit (linear curve
   extrapolated there).
-- Base case: annual km follow the incumbent's age path in every pathway (household driving
-  is the same whether or not it replaces). Switch: "rebound" sensitivity, where mileage
-  resets to the new car's age after replacement.
-- End-of-horizon: build both (a) and (b); (a) is the default for now.
-- eta is constant over a car's life. P67 model-year gain applies to every new car,
-  including the Dolphin bought in year s in the individual model; base case 0%.
+- Base case ("household" mileage): annual km in every pathway equal the km of a reference
+  pathway that keeps the incumbent to age L, then replaces it with a new car and follows
+  that car's ages (resetting every L years). Driving is the same across pathways and never
+  falls to zero. Switch: "rebound" sensitivity, where mileage resets to the new car's age
+  after each replacement.
+- End-of-horizon: build both; (a) is the default for now.
+  (a) Horizon T = 2037. A car in service at T is charged M x (years held in horizon) / L;
+      a car scrapped before T is charged its full M.
+  (b) Common extended horizon to T + L - 1 for every pathway (2056 at L = 20). Every car
+      bought by T is counted over its full life. Cars bought after T (still in service at
+      T + L - 1) use option (a)'s proportional rule M x years held / L. The dynamic
+      program chooses re-replacements, as in Kim et al. (2003).
+- Grids after 2037: BOTH the Thai and Chinese grids are frozen at their 2037 values, for use
+  and production, so Thai-built vs China-built comparisons are symmetric (BeyondPath
+  HOLD_FLAT; FULL_PATH, which runs China to 2050, is a visible option).
+- Dynamic program: every purchase, including the one forced by retirement at age L, is a
+  free choice among the options (EVs, hybrid).
+- "Keep" baseline for E_p(s) comparisons: keep the incumbent to age L, then a NEW car of the
+  same powertrain at new-car efficiency (gasoline incumbents -> P62 eco car + P47; hybrid
+  -> P25 Honda City + P48), like-for-like every L years. Not a copy of the old car.
+- Payback is counted only within the incumbent's remaining life; otherwise report "no
+  payback within remaining life", keeping the raw figure as a secondary output, e.g.
+  "no payback (needs 16.7 years; car retires in 10)".
+- Aggregate model: new cars are gasoline = P62 eco car + P47, hybrid = P25 Honda City + P48,
+  EV = Dolphin (China- or Thai-built). Lambda_k(t) is full-life (L years, P57 mileage by the
+  new car's age); the option (a) truncated version is a switch. The fleet model takes
+  retirements per year as an input (no register source yet); with no links it is solved
+  year by year and reproduces the crossover. Learning by doing is pending its parameters.
+- Report results under all three P58 gap cases whenever they depend on hybrid or eco-car
+  fuel economy (any result where the hybrid is an option or the keep baseline is a new
+  ECO Sticker car), and label which gap case each result uses.
+- First replacement may happen in any year of the horizon (2026-2037 under (a); through
+  T + L - 1 under (b)); P28 updated. Report whether the optimum lands in the near-term
+  window 2026-2030.
+- eta is constant over a car's life. P67 model-year gain applies to every new car type
+  (gasoline, hybrid, EV) at the same rate, including the Dolphin bought in year s in the
+  individual model; base case 0%. Compounded from base model year 2026:
+  (1 - gain)^(model_year - 2026).
+- P57 convention: m(a) is km in the car's a-th year, so a car with `age` completed years
+  at the start of year t drives m(age + 1).
+- Real-world gap (P58) is applied by incumbent tag: ECO Sticker cars (P25, P62) always get
+  the scenario gap; fleet average (P60) only with the sensitivity flag; older car (P61)
+  never.
 - No battery or efficiency degradation (see Limitations).
 - Incumbent fuel economy constant with age, following Kim et al. (2003): CO2 per mile
   barely changes with age.
@@ -86,6 +129,9 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   batteries outlast vehicle lives.
 - P19 is a 2022-2024 average used as the 2025 Thai grid anchor. It likely overstates 2025
   intensity slightly, which is conservative: it understates EV benefits.
+- After 2037, both the Thai and Chinese grids are held flat at their 2037 levels (through
+  T + L - 1 under option b). Conservative against the EV: further decarbonization after
+  2037 is ignored, for use-phase charging and for production.
 
 ## Boundary decisions (do not change without asking Luke)
 
@@ -102,10 +148,9 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 
 ## Open decisions (build switches; do not pick silently)
 
-- End-of-horizon treatment: (a) spread production emissions over vehicle life and count only
-  years inside the horizon, or (b) extend the horizon to each car's full life. Pending
-  Professor Stock. Thai grid paths stop at 2037; beyond that, default is holding 2037 flat
-  (make this a visible option).
+- End-of-horizon treatment: (a) or (b), both built (see Modeling decisions); (a) default.
+  Pending Professor Stock. Thai grid paths stop at 2037; beyond that, default is holding
+  2037 flat (visible option).
 - Dolphin high consumption case: P06 highway (24.1) is the candidate; cold case P05 is
   not used.
 - Which incumbent set is shown in headline results.
