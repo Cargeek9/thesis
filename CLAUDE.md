@@ -43,9 +43,11 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 - Some register cells hold text cases (e.g. P58 "0% (face value); 20%; 39%"). Put such cases
   in a small, clearly commented scenarios config that cites the register ID.
 - Key IDs:
-  - Dolphin: P01 battery 60.48 kWh; P03 19.3 kWh/100 km base; P04 16.7 low; P05 24.1 highway
-    high; P06 cold (not suitable for Thailand); P07 WLTP 15.9 (comparison only).
-  - Production M0: P10 ICCT = P08 6.5 t + P01 x P09 69 kg/kWh = 10.673 t (China-scalable).
+  - Dolphin: P01 battery 60.48 kWh; P03 19.3 kWh/100 km base; P04 16.7 low; P05 25.6 cold
+    (-7C; not suitable for Thailand, not used); P06 24.1 highway high; P07 WLTP 15.9
+    (comparison only).
+  - Production M0: ICCT = P08 6.5 t + P01 x P09 69 kg/kWh = 10.673 t (China-scalable).
+    Always compute M0 from P08, P01, P09. P10 (10.67, rounded) is a cross-check only.
     P15 Green NCAP = 11.88 t (generic global supply chain; fixed benchmark only).
   - Grids: P16 China 0.5777 kg/kWh (2024); P19 Thailand 0.5562 kg/kWh lifecycle; P20 Thai
     project factor 0.4682 (sensitivity); P63 marginal gas 0.434 (sensitivity).
@@ -56,6 +58,34 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   - New-car production (aggregate): P47 gasoline 7.2 t; P48 hybrid 7.2 t (ICCT assumption).
   - Scenario rows: P64 battery range; P66 service life 16 or 20 yr; P67 efficiency gain;
     P68 resale displacement factor D; P65 China path cases.
+  - Threshold parameters: P69 alpha, 0 to 1 step 0.05; P70 delta_other, -2 to +2 t CO2e
+    step 0.1. Swept and reported as threshold maps, not point results. (P29 and P30,
+    the older alpha and delta_other rows, were deleted from the register.)
+
+## Modeling decisions (Luke, 2026-11-04)
+
+- Units: code works in grams of CO2e and per-km consumption; params.py converts on load.
+- Incumbent age in t0 is an input: sweep 0 to 20, default 10 for headline examples
+  (average Thai passenger car is over 10 years old).
+- P57 mileage is floored at 0 km, with a warning whenever the floor is hit (linear curve
+  extrapolated there).
+- Base case: annual km follow the incumbent's age path in every pathway (household driving
+  is the same whether or not it replaces). Switch: "rebound" sensitivity, where mileage
+  resets to the new car's age after replacement.
+- End-of-horizon: build both (a) and (b); (a) is the default for now.
+- eta is constant over a car's life. P67 model-year gain applies to every new car,
+  including the Dolphin bought in year s in the individual model; base case 0%.
+- No battery or efficiency degradation (see Limitations).
+- Incumbent fuel economy constant with age, following Kim et al. (2003): CO2 per mile
+  barely changes with age.
+- P19 is treated as the 2025 Thai grid (Thai path ratios are relative to 2025).
+
+## Limitations (to state in the thesis)
+
+- No battery or efficiency degradation: ICCT (2025, p. 4) and Ren et al. (2023) find
+  batteries outlast vehicle lives.
+- P19 is a 2022-2024 average used as the 2025 Thai grid anchor. It likely overstates 2025
+  intensity slightly, which is conservative: it understates EV benefits.
 
 ## Boundary decisions (do not change without asking Luke)
 
@@ -76,7 +106,8 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   years inside the horizon, or (b) extend the horizon to each car's full life. Pending
   Professor Stock. Thai grid paths stop at 2037; beyond that, default is holding 2037 flat
   (make this a visible option).
-- Dolphin high consumption case: P05 (24.1) is the candidate; cold case P06 is not used.
+- Dolphin high consumption case: P06 highway (24.1) is the candidate; cold case P05 is
+  not used.
 - Which incumbent set is shown in headline results.
 
 ## Tests the code must pass

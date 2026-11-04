@@ -1,0 +1,165 @@
+country,scenario,register_id,year,ratio,base_year,anchor_id,interpolated,source_id,note
+China,iea_current_policies,P65,2024,1.0,2024,P16,False,S24,slow case
+China,iea_current_policies,P65,2025,0.9551,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2026,0.9121,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2027,0.8711,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2028,0.832,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2029,0.7946,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2030,0.7589,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2031,0.7247,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2032,0.6922,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2033,0.6611,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2034,0.6313,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2035,0.603,2024,P16,False,S24,slow case
+China,iea_current_policies,P65,2036,0.5828,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2037,0.5632,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2038,0.5443,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2039,0.5261,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2040,0.5085,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2041,0.4914,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2042,0.4749,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2043,0.459,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2044,0.4436,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2045,0.4288,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2046,0.4144,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2047,0.4005,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2048,0.3871,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2049,0.3741,2024,P16,True,S24,slow case
+China,iea_current_policies,P65,2050,0.3616,2024,P16,False,S24,slow case
+China,iea_stated_policies,P65,2024,1.0,2024,P16,False,S24,reference case
+China,iea_stated_policies,P65,2025,0.9428,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2026,0.8888,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2027,0.8379,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2028,0.7899,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2029,0.7447,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2030,0.7021,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2031,0.6619,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2032,0.624,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2033,0.5883,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2034,0.5546,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2035,0.5228,2024,P16,False,S24,reference case
+China,iea_stated_policies,P65,2036,0.4927,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2037,0.4642,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2038,0.4375,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2039,0.4122,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2040,0.3884,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2041,0.366,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2042,0.3449,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2043,0.325,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2044,0.3063,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2045,0.2886,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2046,0.2719,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2047,0.2562,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2048,0.2415,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2049,0.2275,2024,P16,True,S24,reference case
+China,iea_stated_policies,P65,2050,0.2144,2024,P16,False,S24,reference case
+China,pathway_1p5C,P65,2024,1.0,2024,P16,False,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2025,0.9316,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2026,0.8678,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2027,0.8084,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2028,0.7531,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2029,0.7015,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2030,0.6535,2024,P16,False,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2031,0.5392,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2032,0.4449,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2033,0.3671,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2034,0.3029,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2035,0.2499,2024,P16,False,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2036,0.182,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2037,0.1326,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2038,0.0966,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2039,0.0703,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2040,0.0512,2024,P16,False,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2041,0.0398,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2042,0.0309,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2043,0.024,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2044,0.0186,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2045,0.0145,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2046,0.0113,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2047,0.0087,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2048,0.0068,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2049,0.0053,2024,P16,True,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,pathway_1p5C,P65,2050,0.0041,2024,P16,False,S25,"fast case (bound, not forecast); 2024 value interpolated from 2023-2030"
+China,policy_floor,P17,2024,1.0,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2025,1.0,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2026,0.9791,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2027,0.9587,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2028,0.9387,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2029,0.9192,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2030,0.9,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2031,0.8812,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2032,0.8629,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2033,0.8449,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2034,0.8272,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2035,0.81,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2036,0.7931,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2037,0.7766,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2038,0.7604,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2039,0.7445,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2040,0.729,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2041,0.7138,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2042,0.6989,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2043,0.6843,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2044,0.6701,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2045,0.6561,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2046,0.6424,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2047,0.629,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2048,0.6159,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2049,0.6031,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+China,policy_floor,P17,2050,0.5905,2024,P16,False,S11,target (>10% by 2030) continued at same rate; 2024-2025 held flat
+Thailand,iea_egat_base,P21,2024,1.0,2025,P19,False,S12,anchor period 2022-2024 assumed equal to 2025
+Thailand,iea_egat_base,P21,2025,1.0,2025,P19,False,S12,
+Thailand,iea_egat_base,P21,2026,0.9919,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2027,0.9838,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2028,0.9758,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2029,0.9679,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2030,0.96,2025,P19,False,S12,
+Thailand,iea_egat_base,P21,2031,0.9431,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2032,0.9266,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2033,0.9103,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2034,0.8943,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2035,0.8786,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2036,0.8632,2025,P19,True,S12,
+Thailand,iea_egat_base,P21,2037,0.848,2025,P19,False,S12,
+Thailand,iea_egat_vre_plus,P22,2024,1.0,2025,P19,False,S12,anchor period 2022-2024 assumed equal to 2025
+Thailand,iea_egat_vre_plus,P22,2025,1.0,2025,P19,False,S12,
+Thailand,iea_egat_vre_plus,P22,2026,0.951,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2027,0.9045,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2028,0.8602,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2029,0.8181,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2030,0.778,2025,P19,False,S12,
+Thailand,iea_egat_vre_plus,P22,2031,0.7421,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2032,0.7079,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2033,0.6752,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2034,0.6441,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2035,0.6144,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2036,0.586,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus,P22,2037,0.559,2025,P19,False,S12,
+Thailand,iea_egat_vre_plus_bess,P55,2024,1.0,2025,P19,False,S12,anchor period 2022-2024 assumed equal to 2025
+Thailand,iea_egat_vre_plus_bess,P55,2025,1.0,2025,P19,False,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2026,0.9474,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2027,0.8976,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2028,0.8504,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2029,0.8057,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2030,0.7633,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2031,0.7232,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2032,0.6852,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2033,0.6491,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2034,0.615,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2035,0.5827,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2036,0.552,2025,P19,True,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_bess,P55,2037,0.523,2025,P19,False,S12,2030 has no BESS bar; interpolated 2025-2037
+Thailand,iea_egat_vre_plus_co2,P54,2024,1.0,2025,P19,False,S12,anchor period 2022-2024 assumed equal to 2025
+Thailand,iea_egat_vre_plus_co2,P54,2025,1.0,2025,P19,False,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2026,0.9219,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2027,0.8499,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2028,0.7836,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2029,0.7224,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2030,0.666,2025,P19,False,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2031,0.6323,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2032,0.6003,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2033,0.5699,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2034,0.5411,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2035,0.5137,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2036,0.4877,2025,P19,True,S12,
+Thailand,iea_egat_vre_plus_co2,P54,2037,0.463,2025,P19,False,S12,
