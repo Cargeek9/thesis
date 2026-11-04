@@ -161,6 +161,20 @@ def dolphin_g_per_km(
     return _scalar_or_array(dolphin_kwh_per_km(case, model_year, gain) * np.asarray(g))
 
 
+def break_even_grid(
+    car: str,
+    gap: float = 0.0,
+    gap_sensitivity: bool = False,
+    case: str = "base",
+) -> float:
+    """Grid intensity (g CO2e/kWh) at which the Dolphin's per-km emissions equal `car`'s.
+
+    Above it, replacing `car` with a Dolphin saves nothing per km, so production
+    emissions are never recovered. The grid-side counterpart of the P59 break-even gap.
+    """
+    return fuel_car_g_per_km(car, gap, gap_sensitivity) / dolphin_kwh_per_km(case)
+
+
 # ---------------------------------------------------------------------------
 # Production
 # ---------------------------------------------------------------------------
