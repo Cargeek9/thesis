@@ -35,16 +35,21 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 - Individual model formal structure: Kim et al. (2003) dynamic program, adapted so the first
   car's production emissions are sunk and replacements can be EVs or hybrids:
       f(i) = min_x [ u(i, x) + f(i + x) ],  f(i) = 0 for i > N
-- Aggregate: lifetime emissions of a new car of type k bought in year t, Lambda_k(t), with
-  model-year efficiency changes (P67); crossover = first t with Lambda_EV(t) < Lambda_HEV(t).
+- Aggregate: expected lifetime emissions of a new car of type k bought in year t, under the
+  survival curve (Luke, 2026-11-15):
+      Lambda_k(t) = M_k(t) + sum_{a=0}^{A_max} S(a) m(a + 1) e_k(t, t + a)
+  S from P71/P72, A_max = P80, m the P57 convention, e_k of model year t on the grid of
+  year t + a, with model-year efficiency changes (P67). Fixed 16- and 20-year lives (P66)
+  are sensitivities. Crossover = first t with Lambda_EV(t) < Lambda_HEV(t).
   Fleet version (calendar-year accounting, as in Milovanoff et al.'s fleet_lca_f.R): a fixed
   fleet of N cars ages by a survival curve; new sales = retirements, split by the planner:
       stock(y, a, k) = stock(y-1, a-1, k) * s(a)
       Total = sum_{y=2026}^{W} [ sum_k sales(y, k) M_k(y)
                                 + sum_{a,k} stock(y, a, k) m(a + 1) e_k(y; model year y - a) ]
-  Survival: S(a) = 1 - 1 / (1 + exp(-beta (a - L))), rescaled so S(0) = 1, max age 60;
-  s(a) = S(a) / S(a-1). With nothing linking years it must reproduce the crossover (when
-  every car lives exactly L years); learning by doing links years.
+  Survival: S(a) = 1 - 1 / (1 + exp(-beta (a - L))), rescaled so S(0) = 1, max age
+  A_max = P80 (60); s(a) = S(a) / S(a-1). With nothing linking years and the long window,
+  the planner's switch to EVs equals the survival-weighted per-car crossover; learning by
+  doing links years.
 
 ## Data: never hardcode numbers
 
@@ -82,6 +87,8 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
     reruns the calibration and checks them to 0.5 yr and 0.01); P73 short-life L_s = 20
     (sensitivity, with P72 beta); P74 fleet size N = 8,661,292 (small-car scope: รย.1 excluding diesel;
     tests recompute it from the DLT files).
+  - P80 maximum vehicle age A_max = 60. P81 windows: decisions 2026-2037; accounting to
+    2080 (default); reporting total 2026-2050 (2050 and 2055 window ends as sensitivities).
   - Threshold parameters: P69 alpha, 0 to 1 step 0.05; P70 delta_other, -2 to +2 t CO2e
     step 0.1. Swept and reported as threshold maps, not point results. (P29 and P30,
     the older alpha and delta_other rows, were deleted from the register.)
@@ -120,9 +127,11 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   payback within remaining life", keeping the raw figure as a secondary output, e.g.
   "no payback (needs 16.7 years; car retires in 10)".
 - Aggregate model: new cars are gasoline = P62 eco car + P47, hybrid = P25 Honda City + P48,
-  EV = Dolphin (China- or Thai-built). No diesel (out of scope). Lambda_k(t) is full-life (L years, P57 mileage by the
-  new car's age); the option (a) truncated version is a switch. Lambda and the crossover
-  are per-car diagnostics; the fleet model uses calendar-year accounting (below).
+  EV = Dolphin (China- or Thai-built). No diesel (out of scope). Lambda_k(t) is the
+  survival-weighted expected lifetime (per_car_basis "survival", default); fixed L-year
+  lives (P66: 20, 16) are the "fixed" sensitivity, with the old option (a) truncation as a
+  switch there only. Lambda and the crossover are per-car diagnostics; the fleet model
+  uses calendar-year accounting (below).
   Learning by doing is pending its parameters.
 - Report results under all three P58 gap cases whenever they depend on hybrid or eco-car
   fuel economy (any result where the hybrid is an option or the keep baseline is a new
@@ -149,7 +158,7 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 - Fixed fleet size: N = P74 = 8,661,292 in every year: end-2025 DLT รย.1 private cars up to
   7 seats, excluding diesel (small-car scope, Luke 2026-11-15). No fleet growth. New sales
   each year = retirements.
-- Survival: logistic S(a) above, max age 60. a = completed years at year end (DLT snapshot
+- Survival: logistic S(a) above, max age P80 (60). a = completed years at year end (DLT snapshot
   convention); S(a) = share of a cohort sold in y still registered at the end of y + a.
 - Calibration (scripts/calibrate_survival.py, thesis.fleet.rebuild/fit_survival): rebuild
   the single-age stock year by year from 1989. 1989: steady state (1989 total spread over
@@ -188,17 +197,25 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   driving = end-of-year stock x m(a + 1) x g/km of type k (grid of year y for EVs; P58 gap
   rules). This REPLACES end-of-horizon options (a)/(b) in the aggregate model; the
   individual model keeps (a)/(b).
-- Decision years 2026-2037. After 2037, new sales repeat the 2037 mix (AfterDecision
-  REPEAT_LAST, default) or follow a fixed mix (visible option). Accounting window
-  2026-2050 by default; sensitivities ending 2045 and 2055. Grids frozen after 2037.
+- Windows (P81): decision years 2026-2037. After 2037, new sales repeat the 2037 mix
+  (AfterDecision REPEAT_LAST, default) or follow a fixed mix (visible option). Accounting
+  window 2026-2080 by default (both grids frozen at 2037 values after 2037); the planner's
+  choices are made on it. From the same simulation the 2026-2050 total is reported as the
+  policy-relevant total (`FleetResult.reporting_total`; `totals()` labels both). Window
+  ends 2050 and 2055 are sensitivities showing the truncation effect. Every output labels
+  which total it is.
 - Planner's solution (`aggregate.optimal_mix`, used by `fleet_plan` with mix=None): without
   learning by doing the problem is separable by year. Survival is the same for every type,
   so sales do not depend on the mix, and each decision year's sales go to the type with
   the lowest emissions over the rest of the window: production in the year built plus
-  survival-weighted driving in each window year (`cohort_cost`). It never uses the
-  per-car Lambda. The 2037 cost includes the later cohorts that repeat its mix. Choices:
-  gasoline, hybrid, EV. Tests: never worse than all-gasoline/hybrid/EV;
-  matches Lambda with a flat grid, no gap and whole-life window.
+  survival-weighted driving in each window year (`cohort_cost`). It never calls the
+  per-car Lambda, but because P57 is 0 km from age 30, the 2080 window holds all driving
+  of every cohort to 2050, so cohort_cost equals the survival-weighted Lambda there. The
+  2037 cost includes the later cohorts that repeat its mix; cohorts after about 2050 are
+  truncated at 2080, which can flip a near-tie in 2037 (Base grid, 20% gap: per-car
+  crossover 2037, planner stays hybrid). Choices: gasoline, hybrid, EV. Tests: never worse
+  than all-gasoline/hybrid/EV; with the long window and no gap, first EV year = the
+  survival-weighted crossover (every grid, alpha 0/0.5/1).
 
 ## Limitations (to state in the thesis)
 
@@ -230,7 +247,8 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   of registered cars are 30+ in some window year and are counted as driving 0 km.
 - Calendar-year accounting truncates the driving of late cohorts at the window end while
   their production is counted in full in the year built, which tilts late choices against
-  the EV (hence the 2045/2055 window sensitivities).
+  the EV. The 2080 window removes this for every decision-year cohort; it remains for the
+  post-2037 cohorts that repeat the 2037 mix (2050/2055 window sensitivities show it).
 
 ## Boundary decisions (do not change without asking Luke)
 
@@ -267,8 +285,12 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   = about 98,030 km. (Earlier figures of about 101,350 and 109,000 km are superseded.)
 - Honda City, today's grid, face value: no payback ever.
 - A flat grid path and flat mileage must reproduce the constant-grid answers exactly.
-- The fleet model with no links between years must reproduce the single-car crossover year
-  (with every car living exactly L years and a window covering every whole life).
+- The fleet model with no links between years must reproduce the single-car crossover
+  year: with the long window (2080) and no gap, the planner's first EV year equals the
+  survival-weighted per-car crossover; with every car living exactly L years and a window
+  covering every whole life, its choices match the fixed-life Lambda.
+- Survival-weighted Lambda with flat km and a flat grid = M + km x g/km x sum S(a).
+- N = P74 = 8,661,292: รย.1 by-fuel allocation minus every diesel column.
 - DLT: 2025 รย.1 total = 12,522,390; 2025 "<1 year" = 500,764; 2025 new registrations =
   506,439, within about 1.2% of the "<1 year" count.
 - Survival: S(0) = 1; S non-increasing; every s(a) in [0, 1]. Calibration recovers known
@@ -302,11 +324,13 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
       fleet_retirements.py    retirements per year, fitted and L = 20 survival
       crossover_by_grid.py    per-car crossover (EV vs hybrid, EV vs eco car), every Thai
                               grid x gap case, alpha 0/0.5/1
-      planner_mix.py          planner's mix by year and fleet emissions vs keeping the
+      planner_mix.py          planner's mix by year (decided on 2026-2080) and fleet
+                              emissions (2026-2050 and 2026-2080 totals) vs keeping the
                               2025 registration mix without diesel (plug-ins as hybrids)
       threshold_maps.py       alpha x delta_other maps, Thai-built minus China-built
       individual_by_age.py    individual DP across incumbent ages 0..L-1, options (a)/(b)
-      sensitivities.py        L = 20 survival, windows 2045/2050/2055, vehicle life 16/20
+      sensitivities.py        L = 20 survival, windows 2050/2055/2080, per-car survival
+                              vs fixed 16/20-year lives
       _figs.py                shared style (fixed color per car type)
     outputs/                  generated tables (gitignored)
     app/                      Streamlit interface (later; calls src functions only)
