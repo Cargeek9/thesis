@@ -227,3 +227,9 @@ def test_dp_ev_only_equals_best_like_for_like(base, eoh):
     dp = I.optimal_plan(setup, choices=("ev_cn",))
     _, totals = I.best_replacement_year(setup, "ev_cn")
     assert dp.total == pytest.approx(min(v for s, v in totals.items() if s is not None))
+
+
+def test_diesel_incumbent_keep_baseline(base):
+    s = replace(base, incumbent="diesel_car")
+    assert I.successor(s) == "diesel"
+    assert I.plan_total(s, I.like_for_like_plan(s, "ev_cn", None)) > 0

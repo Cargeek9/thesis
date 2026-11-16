@@ -139,16 +139,25 @@ DOLPHIN_CONSUMPTION = {"base": "P03", "low": "P04", "high": "P06"}
 #   unclear      -> basis unknown (P60 note); apply P58 gap only as a sensitivity
 #   illustrative -> scenario value, no gap
 # powertrain decides the like-for-like successor in the "keep" baseline: a NEW car of the
-# same powertrain at new-car efficiency (gasoline -> P62 eco car, hybrid -> P25 Honda City).
+# same powertrain at new-car efficiency (gasoline -> P62 eco car, hybrid -> P25 Honda City,
+# diesel -> P77). fuel picks the well-to-wheel factor pair in FUELS.
 INCUMBENTS = {
-    "honda_city": {"id": "P25", "basis": "eco_sticker", "powertrain": "hybrid"},
-    "fleet_average": {"id": "P60", "basis": "unclear", "powertrain": "gasoline"},
-    "older_car": {"id": "P61", "basis": "illustrative", "powertrain": "gasoline"},
-    "eco_car": {"id": "P62", "basis": "eco_sticker", "powertrain": "gasoline"},
+    "honda_city": {"id": "P25", "basis": "eco_sticker", "powertrain": "hybrid", "fuel": "e20"},
+    "fleet_average": {"id": "P60", "basis": "unclear", "powertrain": "gasoline", "fuel": "e20"},
+    "older_car": {"id": "P61", "basis": "illustrative", "powertrain": "gasoline", "fuel": "e20"},
+    "eco_car": {"id": "P62", "basis": "eco_sticker", "powertrain": "gasoline", "fuel": "e20"},
+    # P77 (ERIA engineering assumption, same table as P60): basis unclear, so the P58 gap
+    # applies only with the sensitivity flag, as for P60 (P77 register note). It is used
+    # for both the diesel incumbent and the new diesel car.
+    "diesel_car": {"id": "P77", "basis": "unclear", "powertrain": "diesel", "fuel": "b7"},
 }
 
+# Well-to-wheel fuel factors: (combustion, fossil only; upstream) register IDs.
+FUELS = {"e20": ("P23", "P24"), "b7": ("P75", "P76")}
+
 # New-car production emissions for the aggregate model (register IDs).
-NEW_CAR_PRODUCTION = {"gasoline": "P47", "hybrid": "P48"}
+# Diesel: PLACEHOLDER. No diesel production row yet; uses P47 (ICCT gasoline ICEV, 7.2 t).
+NEW_CAR_PRODUCTION = {"gasoline": "P47", "hybrid": "P48", "diesel": "P47"}
 
 
 # ---------------------------------------------------------------------------
@@ -181,6 +190,7 @@ DEFAULT_AFTER_DECISION = AfterDecision.REPEAT_LAST
 # Accounting window ends (calendar-year accounting from T0). Grids frozen after 2037.
 WINDOW_END = {"default": 2050, "short": 2045, "long": 2055}
 
-# Starting-fleet composition by type (shares of the end-2025 stock, every age alike).
-# Default: all fleet-average gasoline (P60). Fleet-by-fuel data still being collected.
-DEFAULT_START_SHARES = {"existing_gasoline": 1.0}
+# Starting-fleet composition. Default None: by fuel and age from the DLT fuel files
+# (fleet.starting_fleet_by_type). Optional: uniform shares by type, e.g.
+# {"existing_gasoline": 1.0} (all P60 fleet average, the earlier default).
+DEFAULT_START_SHARES = None

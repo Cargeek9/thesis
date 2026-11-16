@@ -31,8 +31,12 @@ Fleet model: calendar-year accounting (as in Milovanoff et al.'s fleet_lca_f.R)
     model keeps them).
 
     Starting fleet types are "existing_*" (built before 2026; production not counted;
-    no P67 gain): existing_gasoline = P60 fleet average (P58 gap only with
-    fleet_gap_sensitivity), existing_hybrid = P25 + gap, existing_ev = Dolphin.
+    no P67 gain), by fuel and age from the DLT fuel files (fleet.starting_fleet_by_type):
+    existing_gasoline = P60 fleet average and existing_diesel = P77 (P58 gap only with
+    fleet_gap_sensitivity: basis unclear), existing_hybrid = P25 + gap, existing_ev =
+    Dolphin, existing_phev = P25 + gap (PLACEHOLDER: plug-ins get the hybrid's per-km
+    emissions; no PHEV consumption or charging share yet). Plug-ins are not a new-car
+    choice.
     New types: gasoline, hybrid, ev (as in Lambda).
 
     Optimal mix: survival is the same for every type, so retirements and sales do not
@@ -74,10 +78,11 @@ from thesis.scenarios import (
     BeyondPath,
 )
 
-TYPES = ("gasoline", "hybrid", "ev")  # new cars
-EXISTING_TYPES = ("existing_gasoline", "existing_hybrid", "existing_ev")  # built before 2026
+TYPES = ("gasoline", "hybrid", "ev", "diesel")  # new cars
+# Built before 2026; one per DLT fuel type (dlt_data.FUEL_TYPES).
+EXISTING_TYPES = ("existing_gasoline", "existing_diesel", "existing_hybrid", "existing_ev", "existing_phev")
 STOCK_TYPES = EXISTING_TYPES + TYPES
-_FUEL_CAR_MODEL = {"gasoline": "eco_car", "hybrid": "honda_city"}  # P62, P25
+_FUEL_CAR_MODEL = {"gasoline": "eco_car", "hybrid": "honda_city", "diesel": "diesel_car"}  # P62, P25, P77
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -102,8 +107,9 @@ class AggSetup:
     window_end: int = WINDOW_END["default"]  # 2050; 2045 and 2055 sensitivities
     after_decision: AfterDecision = DEFAULT_AFTER_DECISION
     after_mix: tuple[tuple[str, float], ...] | None = None  # for AfterDecision.FIXED
-    start_shares: tuple[tuple[str, float], ...] = tuple(DEFAULT_START_SHARES.items())
-    fleet_gap_sensitivity: bool = False  # apply P58 gap to existing P60 fleet average
+    # None: by fuel from DLT (default); or uniform shares of EXISTING_TYPES at every age
+    start_shares: tuple[tuple[str, float], ...] | None = DEFAULT_START_SHARES
+    fleet_gap_sensitivity: bool = False  # apply P58 gap to unclear-basis P60 and P77 (diesel)
 
     def __post_init__(self):
         if self.ev_build not in ("cn", "th"):
@@ -112,9 +118,10 @@ class AggSetup:
             raise ValueError("Thai-built EV needs delta_other (P70, grams)")
         if self.window_end < self.horizon_end:
             raise ValueError("window_end must be >= the last decision year")
-        shares = dict(self.start_shares)
-        if set(shares) - set(EXISTING_TYPES) or not np.isclose(sum(shares.values()), 1.0):
-            raise ValueError(f"start_shares must be shares of {EXISTING_TYPES} summing to 1")
+        if self.start_shares is not None:
+            shares = dict(self.start_shares)
+            if set(shares) - set(EXISTING_TYPES) or not np.isclose(sum(shares.values()), 1.0):
+                raise ValueError(f"start_shares must be shares of {EXISTING_TYPES} summing to 1")
         if AfterDecision(self.after_decision) is AfterDecision.FIXED:
             if self.after_mix is None:
                 raise ValueError("AfterDecision.FIXED needs after_mix")
@@ -143,7 +150,10 @@ def g_per_km(setup: AggSetup, k: str, t: int, model_year):
     """
     if k == "existing_gasoline":
         return V.fuel_car_g_per_km("fleet_average", setup.gap, setup.fleet_gap_sensitivity)
-    if k == "existing_hybrid":
+    if k == "existing_diesel":
+        return V.fuel_car_g_per_km("diesel_car", setup.gap, setup.fleet_gap_sensitivity)
+    if k in ("existing_hybrid", "existing_phev"):
+        # existing_phev: PLACEHOLDER, the hybrid's per-km emissions (see module docstring)
         return V.fuel_car_g_per_km("honda_city", setup.gap)
     if k == "existing_ev":
         return V.dolphin_g_per_km(t, setup.thai_scenario, setup.consumption, beyond=setup.beyond)
@@ -154,7 +164,8 @@ def g_per_km(setup: AggSetup, k: str, t: int, model_year):
         )
     if k in _FUEL_CAR_MODEL:
         return V.fuel_car_g_per_km(
-            _FUEL_CAR_MODEL[k], setup.gap, model_year=model_year, gain=setup.efficiency_gain
+            _FUEL_CAR_MODEL[k], setup.gap, setup.fleet_gap_sensitivity,  # flag reaches P77 only
+            model_year=model_year, gain=setup.efficiency_gain,
         )
     raise ValueError(f"Unknown type {k!r}; expected one of {TYPES}")
 
@@ -286,8 +297,11 @@ def km_vector(setup: AggSetup, n_ages: int) -> np.ndarray:
 
 
 def start_fleet(setup: AggSetup, survival: F.Survival | None = None) -> dict[str, np.ndarray]:
-    """End-2025 stock by type and age: the DLT snapshot split by start_shares."""
+    """End-2025 stock by type and age: by DLT fuel type (default), or the DLT age
+    snapshot split by uniform start_shares."""
     sv = survival_of(setup) if survival is None else survival
+    if setup.start_shares is None:
+        return {f"existing_{k}": v for k, v in F.starting_fleet_by_type(sv).items()}
     base = F.starting_fleet(sv)
     return {k: base * sh for k, sh in setup.start_shares}
 
@@ -387,7 +401,7 @@ def fleet_plan(setup: AggSetup, mix=None, choices=TYPES, start=None, links=None)
     year; or {year: {type: share}} for each decision year. After the last decision year
     the setup's AfterDecision rule applies.
     start: override the starting fleet {stock type: stock by age} (tests); default is
-    the DLT 2025 snapshot split by setup.start_shares.
+    the DLT 2025 fleet by fuel and age (or uniform setup.start_shares).
     """
     if links is not None:
         raise NotImplementedError("Learning by doing is pending its parameters")

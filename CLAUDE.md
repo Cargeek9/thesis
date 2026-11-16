@@ -194,6 +194,12 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 - The 2004 drop in the registered fleet (-8.7%, probably a records cleanup) is absorbed by
   scaling survivors down proportionally in that year.
 - The 1989 starting age structure is assumed to be in steady state.
+- Plug-in hybrids (about 81,000 cars, 0.6% of the fleet) are an incumbent type only, not a
+  new-car choice, and use the hybrid's (P25) per-km emissions as a PLACEHOLDER: no PHEV
+  consumption or electric-driving share is in the register yet.
+- New diesel cars use P77 (an ERIA fleet assumption, not a new-car figure) and P47 (ICCT
+  gasoline ICEV production) as a PLACEHOLDER for diesel production: no diesel production
+  row yet.
 - P57 mileage reaches 0 km at age 30 (linear extrapolation, floored): with L = 29 about 8-9%
   of registered cars are 30+ in some window year and are counted as driving 0 km.
 - Calendar-year accounting truncates the driving of late cohorts at the window end while
