@@ -197,8 +197,11 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   driving = end-of-year stock x m(a + 1) x g/km of type k (grid of year y for EVs; P58 gap
   rules). This REPLACES end-of-horizon options (a)/(b) in the aggregate model; the
   individual model keeps (a)/(b).
-- Windows (P81): decision years 2026-2037. After 2037, new sales repeat the 2037 mix
-  (AfterDecision REPEAT_LAST, default) or follow a fixed mix (visible option). Accounting
+- Windows (P81, updated 11/16/2026): 2026-2037 are the headline decision years reported.
+  Every later cohort is chosen separately by the same rule (AfterDecision OPTIMIZE,
+  default); the old rule repeating the 2037 mix is removed. A fixed mix after 2037
+  (AfterDecision FIXED) is a visible option. A constant mix such as the 2025-mix baseline
+  applies in every window year. Accounting
   window 2026-2080 by default (both grids frozen at 2037 values after 2037); the planner's
   choices are made on it. From the same simulation the 2026-2050 total is reported as the
   policy-relevant total (`FleetResult.reporting_total`; `totals()` labels both). Window
@@ -206,16 +209,17 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   which total it is.
 - Planner's solution (`aggregate.optimal_mix`, used by `fleet_plan` with mix=None): without
   learning by doing the problem is separable by year. Survival is the same for every type,
-  so sales do not depend on the mix, and each decision year's sales go to the type with
-  the lowest emissions over the rest of the window: production in the year built plus
-  survival-weighted driving in each window year (`cohort_cost`). It never calls the
-  per-car Lambda, but because P57 is 0 km from age 30, the 2080 window holds all driving
-  of every cohort to 2050, so cohort_cost equals the survival-weighted Lambda there. The
-  2037 cost includes the later cohorts that repeat its mix; cohorts after about 2050 are
-  truncated at 2080, which can flip a near-tie in 2037 (Base grid, 20% gap: per-car
-  crossover 2037, planner stays hybrid). Choices: gasoline, hybrid, EV. Tests: never worse
-  than all-gasoline/hybrid/EV; with the long window and no gap, first EV year = the
-  survival-weighted crossover (every grid, alpha 0/0.5/1).
+  so sales do not depend on the mix, and every cohort's sales (2026-2080) go to the type
+  with the lowest emissions over the rest of the window: production in the year built
+  plus survival-weighted driving in each window year (`cohort_cost`, `best_type`). It
+  never calls the per-car Lambda, but because P57 is 0 km from age 30, the 2080 window
+  holds all driving of every cohort to 2050, so cohort_cost equals the survival-weighted
+  Lambda there. Grids are frozen after 2037, so cohorts 2038-2050 match the better car on
+  the 2037 grid; cohorts in the last ~10-20 years before 2080 are truncated and switch
+  back to the hybrid (window artifact; it barely affects 2026-2050). Choices: gasoline,
+  hybrid, EV. Tests: never worse than all-gasoline/hybrid/EV; first EV year = the
+  survival-weighted per-car crossover for every grid, alpha 0/0.5/1 and gap case, with no
+  exceptions (Base grid, 20% gap, alpha 0.5: both 2037).
 
 ## Limitations (to state in the thesis)
 
@@ -250,8 +254,9 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   kept from going negative, with a warning.
 - Calendar-year accounting truncates the driving of late cohorts at the window end while
   their production is counted in full in the year built, which tilts late choices against
-  the EV. The 2080 window removes this for every decision-year cohort; it remains for the
-  post-2037 cohorts that repeat the 2037 mix (2050/2055 window sensitivities show it).
+  the EV. The 2080 window removes this for every cohort to 2050; cohorts close to 2080
+  are still truncated and the planner gives them hybrids (2050/2055 window sensitivities
+  show the effect on totals).
 
 ## Boundary decisions (do not change without asking Luke)
 
