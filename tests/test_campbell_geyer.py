@@ -45,26 +45,24 @@ def test_hybrid_threshold_moves_with_gap():
         assert V.break_even_grid("honda_city", gap=gap) == pytest.approx(face * (1 + gap))
 
 
-# --- SUV payback: needs US inputs that are not in the register yet -------------
+# --- SUV payback: deliberately skipped -------------------------------------------------
 
-# Register symbols the SUV check looks for. Add these rows (from S22) to enable it.
+# Luke, 2026-11-15: the US inputs this check needs (average SUV real-world fuel use, US
+# gasoline well-to-wheel factor, the US grid intensity CG used, and annual km at age 2)
+# are in the paper's supplementary materials, which we do not have. The check is kept
+# as a record and skipped on purpose; the hybrid-threshold check above stays active.
 CG_SYMBOLS = {
-    "suv_L_per_km": "fc_SUV_US",  # average US SUV real-world fuel use (L/100 km)
-    "gasoline_wtw": "ef_gas_US",  # US gasoline well-to-wheel factor (kg CO2e/L)
-    "grid": "g_US",  # US average grid intensity used by CG (kg CO2e/kWh)
-    "km_age2": "d_US_age2",  # annual km of a 2-year-old US car (km/year)
+    "suv_L_per_km": "fc_SUV_US",
+    "gasoline_wtw": "ef_gas_US",
+    "grid": "g_US",
+    "km_age2": "d_US_age2",
 }
 
 
-def _by_symbol():
-    return {p.symbol: p.id for p in P.load_register().values()}
-
-
+@pytest.mark.skip(reason="Deliberately skipped: Campbell and Geyer SUV inputs are in the "
+                         "paper's supplementary materials, which we do not have")
 def test_suv_retired_at_year_2_pays_back_in_about_3_years():
-    ids = _by_symbol()
-    missing = [s for s in CG_SYMBOLS.values() if s not in ids]
-    if missing:
-        pytest.skip(f"Campbell and Geyer US inputs not in register yet: {missing}")
+    ids = {p.symbol: p.id for p in P.load_register().values()}
     g = {k: P.get(ids[s]) for k, s in CG_SYMBOLS.items()}
     e_suv = g["gasoline_wtw"] * g["suv_L_per_km"]
     e_ev = V.dolphin_kwh_per_km() * g["grid"]

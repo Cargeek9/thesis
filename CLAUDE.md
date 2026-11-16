@@ -280,6 +280,8 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 - Campbell and Geyer (2026) US check: retiring an average SUV at year 2 gives about a 3-year
   carbon payback; retiring a class-leading hybrid is near zero benefit above about
   400 kg CO2/MWh grid intensity (loose check; their inputs differ).
+  Only the hybrid-threshold half runs (now about 403 g/kWh). The SUV half is skipped on
+  purpose: its inputs are in the paper's supplementary materials, which we do not have.
 
 ## Project layout
 
