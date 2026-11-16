@@ -9,7 +9,7 @@ import pytest
 from thesis import aggregate as A
 from thesis import fleet as F
 from thesis import vehicles as V
-from thesis.scenarios import T0, T_END, AfterDecision
+from thesis.scenarios import T0, T_END, WINDOW_END, AfterDecision
 
 M0 = 10_673_120.0
 M_FUEL = 7.2e6
@@ -156,7 +156,7 @@ def test_fleet_size_and_sales(fleet_setup):
     n = F.fleet_size()
     np.testing.assert_allclose(res.fleet.total_stock().to_numpy(), n)
     np.testing.assert_allclose(res.sales.sum(axis=1).to_numpy(), res.fleet.retirements.to_numpy())
-    assert list(res.emissions.index) == list(range(T0, 2051))
+    assert list(res.emissions.index) == list(range(T0, WINDOW_END["default"] + 1))
 
 
 def test_sales_do_not_depend_on_mix(fleet_setup):
@@ -183,7 +183,7 @@ def test_after_decision_rules(fleet_setup):
         replace(fleet_setup, after_decision=AfterDecision.FIXED)
 
 
-@pytest.mark.parametrize("end", [2045, 2050, 2055])
+@pytest.mark.parametrize("end", [2050, 2055, 2080])
 def test_window_sensitivities(fleet_setup, end):
     res = A.fleet_plan(replace(fleet_setup, window_end=end), mix={"ev": 1.0})
     assert res.emissions.index[-1] == end
@@ -294,3 +294,18 @@ def test_default_start_fleet_by_fuel(fleet_setup):
         assert start[f"existing_{k}"].sum() == pytest.approx(totals[k])
     assert sum(v.sum() for v in start.values()) == pytest.approx(F.fleet_size())
     assert not any("diesel" in k for k in A.STOCK_TYPES)
+
+
+# --- Long window and 2026-2050 reporting (P81) -----------------------------------------
+
+
+def test_default_window_2080_and_reporting_total(fleet_setup):
+    res = A.fleet_plan(fleet_setup, mix={"ev": 1.0})
+    assert res.window == (T0, 2080)
+    assert res.reporting_total == pytest.approx(res.emissions.loc[:2050, "total"].sum())
+    assert res.reporting_total < res.total
+    assert set(res.totals()) == {"total_2026_2080", "total_2026_2050"}
+    # same simulation: the 2050-window run has the same 2026-2050 emissions
+    short = A.fleet_plan(replace(fleet_setup, window_end=2050), mix={"ev": 1.0})
+    assert short.total == pytest.approx(res.reporting_total)
+    assert set(short.totals()) == {"total_2026_2050"}

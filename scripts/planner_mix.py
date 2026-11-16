@@ -3,8 +3,9 @@ compared with a baseline that keeps the 2025 registration mix (fuel_newreg_2025)
 year.
 
 Fleet model: fixed fleet N (P74), fitted survival (P71, P72), starting fleet by fuel and
-age (DLT), calendar-year accounting 2026-2050, decision years 2026-2037 (2037 mix
-repeated after). Planner choices: gasoline eco car, hybrid, EV (China-built Dolphin).
+age (DLT, diesel excluded), calendar-year accounting. Decisions 2026-2037 (2037 mix
+repeated after) are made on the long window 2026-2080 (P81); from the same simulation the
+policy-relevant total 2026-2050 is reported. Every total is labeled with its years. Planner choices: gasoline eco car, hybrid, EV (China-built Dolphin).
 Baseline: 2025 registration shares with diesel removed and the rest rescaled to 1;
 plug-ins (not a new-car choice) are counted as hybrids, matching their placeholder.
 
@@ -52,10 +53,15 @@ def compute():
                     row = opt.mix.loc[y]
                     mixes.append({"thai_grid": thai, "gap_case": gap, "alpha": alpha, "year": y,
                                   "choice": row.idxmax(), **{f"share_{k}": row[k] for k in A.TYPES}})
+                o50, b50 = opt.reporting_total, bl.reporting_total
                 totals.append({"thai_grid": thai, "gap_case": gap, "alpha": alpha,
-                               "optimal_Mt": G.mt(opt.total), "baseline_2025_mix_Mt": G.mt(bl.total),
-                               "saving_Mt": G.mt(bl.total - opt.total),
-                               "saving_pct": (bl.total - opt.total) / bl.total,
+                               "optimal_2026_2080_Mt": G.mt(opt.total),
+                               "baseline_2026_2080_Mt": G.mt(bl.total),
+                               "saving_2026_2080_Mt": G.mt(bl.total - opt.total),
+                               "saving_2026_2080_pct": (bl.total - opt.total) / bl.total,
+                               "optimal_2026_2050_Mt": G.mt(o50), "baseline_2026_2050_Mt": G.mt(b50),
+                               "saving_2026_2050_Mt": G.mt(b50 - o50),
+                               "saving_2026_2050_pct": (b50 - o50) / b50,
                                "first_ev_year": opt.first_ev_year})
     return pd.DataFrame(mixes), pd.DataFrame(totals), base_mix
 
@@ -88,20 +94,21 @@ def plot(mixes: pd.DataFrame, totals: pd.DataFrame):
     for j, g in enumerate(REAL_WORLD_GAP):
         sub = tt[tt.gap_case == g].set_index("thai_grid").loc[list(THAI_GRID)]
         y = np.arange(len(THAI_GRID)) + (j - 1) * 0.25
-        ax2.barh(y, sub["saving_Mt"], height=0.23, color=GAP_GRAY[g], label=G.GAP_LABEL[g],
+        ax2.barh(y, sub["saving_2026_2050_Mt"], height=0.23, color=GAP_GRAY[g], label=G.GAP_LABEL[g],
                  edgecolor=G.SURFACE, linewidth=1)
-        for yy, v in zip(y, sub["saving_Mt"]):
+        for yy, v in zip(y, sub["saving_2026_2050_Mt"]):
             ax2.text(v + 0.3, yy, f"{v:.1f}", va="center", fontsize=7, color=G.TEXT_2)
     ax2.set_yticks(range(len(THAI_GRID)))
     ax2.set_yticklabels([G.GRID_LABEL[t] for t in THAI_GRID], fontsize=8)
     ax2.invert_yaxis()
     ax2.grid(axis="y", visible=False)
-    ax2.set_xlabel("Mt CO2e saved, 2026-2050, vs keeping the 2025 registration mix")
-    ax2.set_title("Planner saving vs 2025 mix", loc="left")
+    ax2.set_xlabel("Mt CO2e saved 2026-2050 (policy-relevant total) vs the 2025 mix")
+    ax2.set_title("Planner saving vs 2025 mix, 2026-2050", loc="left")
     ax2.legend(loc="upper left", bbox_to_anchor=(0, -0.16), ncol=3, title="Real-world gap (P58)",
                title_fontsize=8)
-    fig.text(0.01, -0.12, "Fixed fleet of 12.52 M cars, fitted survival, calendar-year accounting 2026-2050; "
-             "decision years 2026-2037, 2037 mix repeated after. China-built EV.", fontsize=7.5, color=G.TEXT_2)
+    fig.text(0.01, -0.12, "Fixed small-car fleet of 8.66 M (P74, diesel excluded), fitted survival. Choices made "
+             "on the 2026-2080 window (P81); savings shown for 2026-2050 from the same simulation. "
+             "China-built EV.", fontsize=7.5, color=G.TEXT_2)
     fig.tight_layout()
     return fig
 
@@ -112,7 +119,7 @@ def main() -> None:
         mixes, totals, base_mix = compute()
     print("Baseline (2025 registration mix, plug-ins as hybrids): "
           + ", ".join(f"{k} {v:.1%}" for k, v in base_mix.items()))
-    print("\nalpha = 0.5: planner's choice by year, and emissions 2026-2050 (Mt CO2e)")
+    print("\nalpha = 0.5: planner's choice by year (made on 2026-2080); emissions in Mt CO2e")
     m5 = mixes[mixes.alpha == 0.5]
     for (t, g), sub in m5.groupby(["thai_grid", "gap_case"], sort=False):
         seq = sub.set_index("year")["choice"]
@@ -122,11 +129,13 @@ def main() -> None:
                 runs.append(f"{c} from {y}")
                 prev = c
         tr = totals[(totals.alpha == 0.5) & (totals.thai_grid == t) & (totals.gap_case == g)].iloc[0]
-        print(f"  {t:14s} {g:14s} {', '.join(runs):34s} optimal {tr.optimal_Mt:6.1f}  "
-              f"baseline {tr.baseline_2025_mix_Mt:6.1f}  saving {tr.saving_Mt:5.1f} ({tr.saving_pct:.1%})")
-    print("\nalpha range: saving (Mt) at alpha 0 | 0.5 | 1, face value")
+        print(f"  {t:14s} {g:14s} {', '.join(runs):34s} "
+              f"2026-2050: optimal {tr.optimal_2026_2050_Mt:6.1f} baseline {tr.baseline_2026_2050_Mt:6.1f} "
+              f"saving {tr.saving_2026_2050_Mt:5.1f} ({tr.saving_2026_2050_pct:.1%}) | "
+              f"2026-2080: saving {tr.saving_2026_2080_Mt:6.1f} ({tr.saving_2026_2080_pct:.1%})")
+    print("\nalpha range: saving 2026-2050 (Mt) at alpha 0 | 0.5 | 1, face value")
     for t in THAI_GRID:
-        v = totals[(totals.thai_grid == t) & (totals.gap_case == "face_value")].set_index("alpha")["saving_Mt"]
+        v = totals[(totals.thai_grid == t) & (totals.gap_case == "face_value")].set_index("alpha")["saving_2026_2050_Mt"]
         print(f"  {t:14s} " + " | ".join(f"{v[a]:.1f}" for a in ALPHAS))
     G.save(plot(mixes, totals), "planner_mix", mixes)
     totals.to_csv(G.OUT / "planner_totals.csv", index=False)

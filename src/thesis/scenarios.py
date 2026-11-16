@@ -165,7 +165,11 @@ SURVIVAL_CASES = {
 FLEET_SIZE_ID = "P74"  # N, end-2025 รย.1 stock, fixed in every year
 DEFAULT_SURVIVAL = "fitted"
 
-# Decision years: the planner chooses the new-car mix each year 2026-2037 (= T0..T_END).
+# P81: "Decisions 2026-2037; accounting to 2080 (default); reporting total 2026-2050".
+# The planner chooses the new-car mix each year 2026-2037 (= T0..T_END) and its choices are
+# made on the long accounting window (to 2080). From the same simulation the 2026-2050
+# total is reported as the policy-relevant total. P81 note: 2050 and 2055 window ends are
+# sensitivities that show the truncation effect.
 DECISION_YEARS = range(T0, T_END + 1)
 
 
@@ -178,8 +182,9 @@ class AfterDecision(str, Enum):
 
 DEFAULT_AFTER_DECISION = AfterDecision.REPEAT_LAST
 
-# Accounting window ends (calendar-year accounting from T0). Grids frozen after 2037.
-WINDOW_END = {"default": 2050, "short": 2045, "long": 2055}
+# Accounting window ends (calendar-year accounting from T0), P81. Grids frozen after 2037.
+WINDOW_END = {"default": 2080, "2050": 2050, "2055": 2055}
+REPORTING_END = 2050  # P81: policy-relevant total 2026-2050, from the same simulation
 
 # Starting-fleet composition. Default None: by fuel and age from the DLT fuel files
 # (fleet.starting_fleet_by_type), diesel excluded (small-car scope). Optional: uniform

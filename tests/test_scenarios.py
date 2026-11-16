@@ -43,3 +43,19 @@ def test_incumbent_and_dolphin_ids_exist():
     for pid in S.DOLPHIN_CONSUMPTION.values():
         P.get(pid)
     assert "P05" not in S.DOLPHIN_CONSUMPTION.values()  # cold case not used
+
+
+def test_P81_windows_match_register():
+    cell = _cell("P81")
+    d = S.DECISION_YEARS
+    assert f"{d[0]}-{d[-1]}" in cell
+    assert str(S.WINDOW_END["default"]) in cell
+    assert f"{S.T0}-{S.REPORTING_END}" in cell
+    note = P.param("P81").row["Notes"]
+    assert all(str(S.WINDOW_END[k]) in note for k in ("2050", "2055"))
+
+
+def test_max_age_from_P80():
+    from thesis import fleet as F
+
+    assert F.MAX_AGE == P.get("P80") == 60

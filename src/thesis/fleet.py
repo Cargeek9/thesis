@@ -37,7 +37,7 @@ import pandas as pd
 from thesis import dlt_data, params
 from thesis.scenarios import FLEET_SIZE_ID, SURVIVAL_CASES, T0
 
-MAX_AGE = 60
+MAX_AGE = int(params.get("P80"))  # maximum vehicle age, years (P80)
 OUTPUTS_DIR = Path(__file__).resolve().parents[2] / "outputs"
 BASE_YEAR = T0 - 1  # 2025: the starting-fleet snapshot
 

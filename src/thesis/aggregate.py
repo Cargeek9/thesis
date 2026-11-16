@@ -26,7 +26,10 @@ Fleet model: calendar-year accounting (as in Milovanoff et al.'s fleet_lca_f.R)
     production counted in the year built; driving by end-of-year stock (P57: a car aged a
     at the end of y is in its (a+1)-th year and drives m(a + 1) = V.annual_km(a)).
     Decision years 2026-2037; after 2037 new sales repeat the 2037 mix (or a fixed mix).
-    Window W = 2050 by default (2045, 2055 sensitivities); grids frozen after 2037.
+    Window W = 2080 by default (P81); the planner's choices are made on it. From the same
+    simulation the 2026-2050 total is reported as the policy-relevant total
+    (FleetResult.reporting_total; totals() labels both). Window ends 2050 and 2055 are
+    sensitivities showing the truncation effect. Both grids frozen at 2037 after 2037.
     This replaces end-of-horizon options (a)/(b) in the aggregate model (the individual
     model keeps them).
 
@@ -71,6 +74,7 @@ from thesis.scenarios import (
     DEFAULT_SURVIVAL,
     EFFICIENCY_GAIN,
     REAL_WORLD_GAP,
+    REPORTING_END,
     T0,
     T_END,
     WINDOW_END,
@@ -104,7 +108,8 @@ class AggSetup:
     horizon_end: int = T_END  # last decision / crossover year (2037)
     # Fleet model (calendar-year accounting)
     survival: str | F.Survival = DEFAULT_SURVIVAL  # case in scenarios.SURVIVAL_CASES
-    window_end: int = WINDOW_END["default"]  # 2050; 2045 and 2055 sensitivities
+    window_end: int = WINDOW_END["default"]  # P81: 2080; 2050 and 2055 sensitivities
+    reporting_end: int = REPORTING_END  # P81: policy-relevant total 2026-2050
     after_decision: AfterDecision = DEFAULT_AFTER_DECISION
     after_mix: tuple[tuple[str, float], ...] | None = None  # for AfterDecision.FIXED
     # None: by fuel from DLT (default); or uniform shares of EXISTING_TYPES at every age
@@ -118,6 +123,8 @@ class AggSetup:
             raise ValueError("Thai-built EV needs delta_other (P70, grams)")
         if self.window_end < self.horizon_end:
             raise ValueError("window_end must be >= the last decision year")
+        if self.reporting_end < T0:
+            raise ValueError("reporting_end must be >= T0")
         if self.start_shares is not None:
             shares = dict(self.start_shares)
             if set(shares) - set(EXISTING_TYPES) or not np.isclose(sum(shares.values()), 1.0):
@@ -366,6 +373,7 @@ class FleetResult:
     production: pd.DataFrame  # year x type, g CO2e (new cars, counted in the year built)
     driving: pd.DataFrame  # year x stock type, g CO2e
     by_cohort: pd.DataFrame  # year, type, model_year, production, driving (g CO2e)
+    _reporting_end: int = REPORTING_END
 
     @property
     def emissions(self) -> pd.DataFrame:
@@ -375,7 +383,28 @@ class FleetResult:
 
     @property
     def total(self) -> float:
+        """Total over the whole accounting window (default 2026-2080, P81)."""
         return float(self.production.to_numpy().sum() + self.driving.to_numpy().sum())
+
+    def total_through(self, year: int) -> float:
+        """Total over 2026..year, from the same simulation."""
+        return float(self.emissions.loc[:year, "total"].sum())
+
+    @property
+    def window(self) -> tuple[int, int]:
+        return int(self.emissions.index[0]), int(self.emissions.index[-1])
+
+    @property
+    def reporting_total(self) -> float:
+        """Policy-relevant total 2026-reporting_end (P81: 2026-2050), same simulation.
+        If the window ends earlier, the whole window."""
+        return self.total_through(self._reporting_end)
+
+    def totals(self) -> dict[str, float]:
+        """Both totals, labeled with their years, in grams."""
+        a, b = self.window
+        r = min(self._reporting_end, b)
+        return {f"total_{a}_{b}": self.total, f"total_{a}_{r}": self.reporting_total}
 
     @property
     def sales(self) -> pd.DataFrame:
@@ -460,7 +489,7 @@ def fleet_plan(setup: AggSetup, mix=None, choices=TYPES, start=None, links=None)
         [[decisions[y].get(k, 0.0) for k in TYPES] for y in dec],
         index=pd.Index(dec, name="year"), columns=list(TYPES),
     )
-    return FleetResult(mix_df, fs, prod, drive, by_cohort)
+    return FleetResult(mix_df, fs, prod, drive, by_cohort, setup.reporting_end)
 
 
 def retirements_table(setup: AggSetup) -> pd.DataFrame:
