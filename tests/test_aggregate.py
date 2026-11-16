@@ -242,3 +242,34 @@ def test_fleet_input_checks(fleet_setup):
         A.fleet_plan(fleet_setup, links="learning")
     with pytest.raises(ValueError):
         replace(fleet_setup, window_end=2030)
+
+
+# --- Planner (item 2) -------------------------------------------------------------
+
+
+@pytest.mark.parametrize("thai", ["main", "base"])
+@pytest.mark.parametrize("gap", ["face_value", "nedc_analogue"])
+def test_planner_never_worse_than_single_type_plans(thai, gap):
+    s = A.AggSetup(alpha=0.5, survival=SV, thai_scenario=thai, gap_case=gap)
+    opt = A.fleet_plan(s)
+    for k in A.TYPES:
+        assert opt.total <= A.fleet_plan(s, mix={k: 1.0}).total * (1 + 1e-12)
+
+
+def test_planner_uses_survival_and_window_not_lambda(monkeypatch):
+    # The planner never calls the per-car full-life Lambda.
+    s = A.AggSetup(alpha=0.5, survival=SV)
+    monkeypatch.setattr(A, "lifetime", lambda *a, **k: (_ for _ in ()).throw(AssertionError("Lambda used")))
+    A.fleet_plan(s)
+
+
+@pytest.mark.parametrize("alpha", [0.0, 1.0])
+def test_planner_matches_lifetime_flat_grid_whole_life(alpha):
+    # Flat grid, no gap, every car lives exactly L years, window covers every whole life:
+    # the planner's choice each year is the per-car lifetime (Lambda) comparison.
+    s = _fixed_life_setup(alpha=alpha, thai_scenario="flat", china_scenario="reference",
+                          gap_case="face_value")
+    res = A.fleet_plan(s, start=_small_start(s.survival))
+    tab = A.lifetime_table(s)
+    for t in range(T0, T_END + 1):
+        assert res.mix.loc[t, tab.loc[t].idxmin()] == 1.0

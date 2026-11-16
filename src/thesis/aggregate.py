@@ -317,7 +317,19 @@ def _mix_fn(setup: AggSetup, decisions: dict[int, dict]):
 
 
 def optimal_mix(setup: AggSetup, choices=TYPES, start=None) -> dict[int, dict]:
-    """Emissions-minimizing mix for each decision year (all sales to one type per year)."""
+    """Emissions-minimizing mix for each decision year (all sales to one type per year).
+
+    THE PLANNER'S SOLUTION. Without learning by doing nothing links years, and survival is
+    the same for every type, so each year's sales are fixed by retirements and the
+    calendar-year total is a sum of independent per-year terms, each linear in that
+    year's shares. The exact optimum is therefore separable: give each year's new cars
+    the type with the lowest emissions over the rest of the accounting window, i.e.
+    cohort_cost = production in the year built + driving in each window year the cohort
+    survives, weighted by survival S(j). This uses calendar-year accounting and the
+    survival curve, NOT the per-car full-life Lambda (lifetime()). Exception: under
+    AfterDecision.REPEAT_LAST the 2037 choice is also applied to every later cohort, so
+    its cost sums those cohorts too. Learning by doing will break separability.
+    """
     choices = tuple(choices)
     dec = list(decision_years(setup))
     sv = survival_of(setup)
