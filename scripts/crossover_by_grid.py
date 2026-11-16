@@ -1,9 +1,11 @@
 """Per-car crossover year: first purchase year in which a new EV (China-built Dolphin) has
-lower full-life emissions (Lambda) than a new hybrid, and than a new gasoline eco car, under
+lower expected lifetime emissions (survival-weighted Lambda, P71/P72, max age P80) than a
+new hybrid, and than a new gasoline eco car, under
 each Thai grid scenario and all three P58 gap cases.
 
 alpha (P69) has no point estimate: the CSV covers alpha = 0, 0.5 and 1 (the figure shows
-alpha = 0.5 with the 0-1 range as a bar). Service life P66 default (20). "None" = no
+alpha = 0.5 with the 0-1 range as a bar). Fixed 16/20-year lives (P66) are in
+scripts/sensitivities.py. "None" = no
 crossover by 2037. A crossover in 2026 means the EV is already lower in the first year
 searched (crossover at or before 2026).
 
@@ -65,7 +67,8 @@ def plot(df: pd.DataFrame):
     axes[0].legend(loc="lower right", title="Real-world gap (P58)", title_fontsize=8)
     fig.suptitle("Per-car crossover year by Thai grid path (marker: alpha = 0.5; bar: alpha 0 to 1)",
                  x=0.01, ha="left", fontsize=11, color=G.TEXT)
-    fig.text(0.01, -0.04, "China-built Dolphin; full-life Lambda, L = 20 yr (P66). Hybrid = Honda City (P25), "
+    fig.text(0.01, -0.04, "China-built Dolphin; expected lifetime emissions under the fitted survival curve "
+             "(P71/P72). Hybrid = Honda City (P25), "
              "gasoline = eco car (P62).", fontsize=7.5, color=G.TEXT_2)
     fig.tight_layout()
     return fig

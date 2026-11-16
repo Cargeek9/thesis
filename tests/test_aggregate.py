@@ -19,7 +19,8 @@ KM, L = 15_000, 20
 
 @pytest.fixture
 def flat():
-    return A.AggSetup(alpha=0.0, thai_scenario="flat", flat_km=KM)
+    # Fixed 20-year life (P66 sensitivity basis) for the closed-form checks
+    return A.AggSetup(alpha=0.0, thai_scenario="flat", flat_km=KM, per_car_basis="fixed")
 
 
 @pytest.fixture
@@ -51,7 +52,7 @@ def test_model_year_gain_same_for_every_type(flat):
 
 
 def test_P57_mileage_by_new_car_age(main):
-    lt = A.lifetime(main, "hybrid", 2026)
+    lt = A.lifetime(replace(main, per_car_basis="fixed"), "hybrid", 2026)
     assert lt.km == pytest.approx(sum(V.annual_km(a) for a in range(L)))
     assert lt.km == pytest.approx(20 * 20_991.61 - 685.22 * 210)
 
@@ -66,7 +67,8 @@ def test_truncated_lifetime_option_a(flat):
 def test_thai_built_needs_delta():
     with pytest.raises(ValueError, match="delta_other"):
         A.AggSetup(alpha=0.5, ev_build="th")
-    th = A.AggSetup(alpha=0.0, ev_build="th", delta_other=1e6, thai_scenario="flat", flat_km=KM)
+    th = A.AggSetup(alpha=0.0, ev_build="th", delta_other=1e6, thai_scenario="flat", flat_km=KM,
+                    per_car_basis="fixed")
     assert A.lifetime(th, "ev", 2026).total == pytest.approx(M0 + 1e6 + L * KM * E_EV)
 
 
@@ -309,3 +311,57 @@ def test_default_window_2080_and_reporting_total(fleet_setup):
     short = A.fleet_plan(replace(fleet_setup, window_end=2050), mix={"ev": 1.0})
     assert short.total == pytest.approx(res.reporting_total)
     assert set(short.totals()) == {"total_2026_2050"}
+
+
+
+# --- Survival-weighted per-car Lambda (item 3) -----------------------------------------
+
+
+def test_survival_lambda_closed_form_flat():
+    s = A.AggSetup(alpha=0.0, thai_scenario="flat", flat_km=KM, survival=SV)
+    years = SV.cumulative.sum()  # expected years in service
+    lt = A.lifetime(s, "ev", 2030)
+    assert lt.total == pytest.approx(M0 + KM * E_EV * years)
+    assert lt.years_counted == pytest.approx(years)
+    assert A.lifetime(s, "hybrid", 2030).total == pytest.approx(M_FUEL + KM * E_HEV * years)
+
+
+def test_survival_lambda_formula_p57_and_grid():
+    s = A.AggSetup(alpha=0.5, survival=SV, efficiency_gain=0.01)
+    S = SV.cumulative
+    expect = A.production(s, "ev", 2030) + sum(
+        S[a] * V.annual_km(a) * A.g_per_km(s, "ev", 2030 + a, 2030) for a in range(len(S)) if V.annual_km(a) > 0)
+    assert A.lifetime(s, "ev", 2030).total == pytest.approx(expect)
+
+
+def test_survival_lambda_is_default_and_uses_register_curve():
+    s = A.AggSetup(alpha=0.5)
+    assert s.per_car_basis == "survival"
+    assert A.lifetime(s, "hybrid", 2026).years_counted == pytest.approx(F.survival_case("fitted").cumulative.sum())
+
+
+def test_fixed_life_sensitivities_16_and_20():
+    for life in (16, 20):
+        s = A.AggSetup(alpha=0.0, thai_scenario="flat", flat_km=KM, per_car_basis="fixed", service_life=life)
+        assert A.lifetime(s, "hybrid", 2026).total == pytest.approx(M_FUEL + life * KM * E_HEV)
+    with pytest.raises(ValueError):
+        A.lifetime(A.AggSetup(alpha=0.5), "ev", 2030, truncate=True)
+
+
+@pytest.mark.parametrize("thai", ["main", "base", "vre_plus", "vre_plus_bess"])
+@pytest.mark.parametrize("alpha", [0.0, 0.5, 1.0])
+def test_planner_first_ev_year_equals_survival_crossover(thai, alpha):
+    # Long window (P81, 2080) and no gap: the planner's switch to EVs is the per-car
+    # survival-weighted crossover.
+    s = A.AggSetup(alpha=alpha, thai_scenario=thai, gap_case="face_value")
+    assert s.window_end == WINDOW_END["default"] and s.per_car_basis == "survival"
+    res = A.fleet_plan(s, choices=("ev", "hybrid"))
+    assert res.first_ev_year == A.crossover(s).year
+
+
+def test_long_window_cohort_cost_equals_lambda():
+    # P57 is 0 km from age 30, so the 2080 window holds all driving of cohorts to 2050.
+    s = A.AggSetup(alpha=0.5)
+    for k in A.TYPES:
+        for y in (2026, 2037, 2050):
+            assert A.cohort_cost(s, k, y) == pytest.approx(A.lifetime(s, k, y).total)

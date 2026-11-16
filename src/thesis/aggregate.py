@@ -2,19 +2,24 @@
 
 Lifetime emissions of a new car of type k bought in year t (model year t):
 
-    Lambda_k(t) = M_k(t) + sum_{a=0}^{L-1} m(a) * e_k(t + a; model year t)
+    Lambda_k(t) = M_k(t) + sum_{a=0}^{A_max} S(a) * m(a + 1) * e_k(t + a; model year t)
+
+  S: survival curve (P71/P72), A_max = P80; m(a + 1) = V.annual_km(a) (P57 convention).
+  Sensitivity (per_car_basis="fixed"): S(a) = 1 for a < L (P66: 20 or 16), else 0.
 
 - k in {"gasoline" (P62 eco car + P47), "hybrid" (P25 Honda City + P48), "ev" (Dolphin)}.
   The EV is China-built (M_CN) or Thai-built (M_TH, needs delta_other): setup.ev_build.
-- m(a): new-car mileage by age (P57, ages 0..L-1), or flat_km (P27 cases).
+- mileage: P57 by the new car's age, or flat_km (P27 cases).
 - e_k: well-to-wheel g/km; fuel cars take the P58 gap (both are ECO Sticker figures); all
   types get the same P67 model-year gain; the Dolphin charges on the Thai grid.
 - Grids after 2037: Thai and Chinese both frozen at 2037 (scenarios.BeyondPath).
 
 Crossover = first t with Lambda_EV(t) < Lambda_HEV(t) (also available against gasoline).
 
-Per-car diagnostics: lifetime() is full-life Lambda (L years, P57 by age, no survival
-curve); truncate=True gives the old option (a) truncated version. Crossover uses full life.
+Per-car diagnostics: lifetime() is the expected lifetime emissions under the survival
+curve (default; same S, max age and mileage as the fleet), or a fixed life of
+service_life years (per_car_basis="fixed", P66 16/20 sensitivities; truncate=True gives the
+old option (a) version). Crossover uses lifetime().
 
 Fleet model: calendar-year accounting (as in Milovanoff et al.'s fleet_lca_f.R)
     Fixed fleet of N cars (end-2025 รย.1 stock), aged each year by the fitted survival
@@ -106,6 +111,9 @@ class AggSetup:
     flat_km: float | None = None  # P27 case; overrides P57 if set
     beyond: BeyondPath = DEFAULT_BEYOND_PATH
     horizon_end: int = T_END  # last decision / crossover year (2037)
+    # Per-car Lambda: "survival" (default, expected life under the survival curve) or
+    # "fixed" (every car lives service_life years: P66 16/20 sensitivities)
+    per_car_basis: str = "survival"
     # Fleet model (calendar-year accounting)
     survival: str | F.Survival = DEFAULT_SURVIVAL  # case in scenarios.SURVIVAL_CASES
     window_end: int = WINDOW_END["default"]  # P81: 2080; 2050 and 2055 sensitivities
@@ -123,6 +131,8 @@ class AggSetup:
             raise ValueError("Thai-built EV needs delta_other (P70, grams)")
         if self.window_end < self.horizon_end:
             raise ValueError("window_end must be >= the last decision year")
+        if self.per_car_basis not in ("survival", "fixed"):
+            raise ValueError("per_car_basis must be 'survival' or 'fixed'")
         if self.reporting_end < T0:
             raise ValueError("reporting_end must be >= T0")
         if self.start_shares is not None:
@@ -198,18 +208,40 @@ def production(setup: AggSetup, k: str, t: int) -> float:
 class Lifetime:
     production: float
     use: float
-    km: float
-    years_counted: int
+    km: float  # expected lifetime km (survival-weighted), or km over the fixed life
+    years_counted: float  # expected years in service (sum of S(a)), or the fixed life
 
     @property
     def total(self) -> float:
         return self.production + self.use
 
 
+def _survival_weighted_use(setup: AggSetup, k: str, t: int, n: int) -> tuple[float, float, float]:
+    """(use g, km, years) of one car of type k bought in t over ages 0..n-1, weighted by S."""
+    S = survival_of(setup).cumulative[:n]
+    km = km_vector(setup, len(survival_of(setup).cumulative))[:n]
+    e = np.array([g_per_km(setup, k, t + a, t) for a in range(n)], dtype=float)
+    return float((S * km * e).sum()), float((S * km).sum()), float(S.sum())
+
+
 @lru_cache(maxsize=None)
 def lifetime(setup: AggSetup, k: str, t: int, truncate: bool = False) -> Lifetime:
-    """Lambda_k(t). truncate=True applies option (a): count only years <= horizon_end and
-    charge production M * (years counted) / L."""
+    """Lambda_k(t), per-car lifetime emissions of a new type-k car bought in year t.
+
+    per_car_basis "survival" (default): expected lifetime emissions under the survival
+    curve (P71/P72, max age P80):
+        Lambda_k(t) = M_k(t) + sum_{a=0}^{A_max} S(a) m(a + 1) e_k(t; grid of t + a)
+    This is the planner's cohort cost with an unlimited window.
+    per_car_basis "fixed" (sensitivity): every car lives exactly L = service_life years
+    (P66: 20, or 16). truncate=True (fixed only) applies the old option (a): count only
+    years <= horizon_end and charge production M * (years counted) / L.
+    """
+    if setup.per_car_basis == "survival":
+        if truncate:
+            raise ValueError("truncate applies only to per_car_basis='fixed'")
+        n = len(survival_of(setup).cumulative)
+        use, km, yrs = _survival_weighted_use(setup, k, t, n)
+        return Lifetime(production=production(setup, k, t), use=use, km=km, years_counted=yrs)
     L = setup.service_life
     n = min(L, setup.horizon_end - t + 1) if truncate else L
     if n < 1:
@@ -311,14 +343,13 @@ def start_fleet(setup: AggSetup, survival: F.Survival | None = None) -> dict[str
     return {k: base * sh for k, sh in setup.start_shares}
 
 
+@lru_cache(maxsize=None)
 def cohort_cost(setup: AggSetup, k: str, y: int) -> float:
     """Windowed emissions per car of new type k sold in year y: M_k(y) (in the year built)
-    + sum_j S(j) m(j + 1) e_k(y + j; model year y), for y + j <= window_end."""
-    S = survival_of(setup).cumulative
-    n = min(len(S), setup.window_end - y + 1)
-    km = km_vector(setup, len(S))[:n]
-    e = np.array([g_per_km(setup, k, y + j, y) for j in range(n)], dtype=float)
-    return production(setup, k, y) + float((S[:n] * km * e).sum())
+    + sum_j S(j) m(j + 1) e_k(y + j; model year y), for y + j <= window_end.
+    With a window covering every age it equals the survival-weighted Lambda_k(y)."""
+    n = min(len(survival_of(setup).cumulative), setup.window_end - y + 1)
+    return production(setup, k, y) + _survival_weighted_use(setup, k, y, n)[0]
 
 
 def _mix_fn(setup: AggSetup, decisions: dict[int, dict]):

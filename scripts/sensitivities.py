@@ -5,8 +5,9 @@ Fleet planner (survival and window): fixed small-car fleet, starting fleet by fu
 decision years 2026-2037. Reported: planner's first EV year and saving against keeping the
 2025 registration mix, on the policy-relevant 2026-2050 total (comparable across cases:
 same years, the planner's choices differ) and on each case's own window.
-Vehicle life (P66) sets the per-car Lambda and crossover (the fleet uses the survival
-curve instead), so it is reported on the per-car crossover year vs a new hybrid.
+Per-car life: the per-car Lambda and crossover use the survival curve by default
+(P71/P72); fixed 16- and 20-year lives (P66) are sensitivities, reported on the per-car
+crossover year vs a new hybrid.
 
 alpha = 0.5 (no point estimate); every Thai grid; all three P58 gap cases in the CSV, face
 value in the figure.
@@ -34,6 +35,11 @@ FLEET_CASES = {
     "Window ends 2055": dict(window_end=WINDOW_END["2055"]),
     "Window ends 2050": dict(window_end=WINDOW_END["2050"]),
 }
+LIFE_CASES = {
+    "survival (default)": dict(),
+    **{f"fixed {L} yr (P66)": dict(per_car_basis="fixed", service_life=L) for L in sorted(SERVICE_LIFE.values())},
+}
+LIFE_STYLE = dict(zip(LIFE_CASES, (("o", True), ("o", False), ("s", False))))
 GRID_MARKER = {"main": "o", "base": "s", "vre_plus": "D", "vre_plus_bess": "^"}
 GRID_COLOR = dict(zip(THAI_GRID, G.SLOTS[:4]))
 
@@ -59,12 +65,12 @@ def compute():
                               "saving_2026_2050_pct": (bl.reporting_total - opt.reporting_total) / bl.reporting_total,
                               "retirements_2026": ret.loc[2026, "retirements"],
                               "retirements_2037": ret.loc[2037, "retirements"]})
-    for L in sorted(SERVICE_LIFE.values()):
+    for basis, kw in LIFE_CASES.items():
         for thai in THAI_GRID:
             for gap in REAL_WORLD_GAP:
-                s = A.AggSetup(alpha=ALPHA, thai_scenario=thai, gap_case=gap, service_life=L)
+                s = A.AggSetup(alpha=ALPHA, thai_scenario=thai, gap_case=gap, **kw)
                 c = A.crossover(s)
-                life.append({"service_life": L, "thai_grid": thai, "gap_case": gap,
+                life.append({"per_car_life": basis, "thai_grid": thai, "gap_case": gap,
                              "crossover_vs_hybrid": c.year, "at_or_before_2026": c.at_start})
     return pd.DataFrame(fleet), pd.DataFrame(life)
 
@@ -88,15 +94,15 @@ def plot(fleet: pd.DataFrame, life: pd.DataFrame):
 
     l = life[life.gap_case == "face_value"]
     none_x = 2038.5
-    Ls = sorted(SERVICE_LIFE.values())
+    cases = list(LIFE_CASES)
     for i, thai in enumerate(THAI_GRID):
-        sub = l[l.thai_grid == thai].set_index("service_life")["crossover_vs_hybrid"]
-        xs = [none_x if pd.isna(sub[L]) else sub[L] for L in Ls]
-        ax2.plot(xs, [i, i], color=G.GRID, lw=2, zorder=0)
-        for L, x, mk in zip(Ls, xs, ("o", "s")):
-            ax2.plot(x, i, mk, color=GRID_COLOR[thai], mfc=GRID_COLOR[thai] if L == Ls[-1] else G.SURFACE,
-                     zorder=3 if L == Ls[0] else 2,
-                     mew=1.5, ms=8, label=f"L = {L} yr" if i == 0 else None)
+        sub = l[l.thai_grid == thai].set_index("per_car_life")["crossover_vs_hybrid"]
+        xs = [none_x if pd.isna(sub[c]) else sub[c] for c in cases]
+        ax2.plot([min(xs), max(xs)], [i, i], color=G.GRID, lw=2, zorder=0)
+        for j, (c, x) in enumerate(zip(cases, xs)):
+            mk, filled = LIFE_STYLE[c]
+            ax2.plot(x, i + (j - 1) * 0.18, mk, color=GRID_COLOR[thai], mfc=GRID_COLOR[thai] if filled else G.SURFACE,
+                     mew=1.5, ms=7, label=c if i == 0 else None)
     ax2.set_yticks(range(len(THAI_GRID)))
     ax2.set_yticklabels([G.GRID_LABEL[t] for t in THAI_GRID])
     ax2.invert_yaxis()
@@ -104,10 +110,10 @@ def plot(fleet: pd.DataFrame, life: pd.DataFrame):
     ax2.set_xticklabels(["2026", "2029", "2032", "2035", "none\nby 2037"])
     ax2.axvline(2037.75, color=G.MUTED, lw=1)
     ax2.set_xlabel("Per-car crossover year, EV vs new hybrid")
-    ax2.set_title("Vehicle life (P66): 16 vs 20 years", loc="left")
+    ax2.set_title("Per-car life: survival vs fixed 16/20 yr", loc="left")
     ax2.grid(axis="y", visible=False)
     ax2.set_xlim(2025.3, none_x + 0.7)
-    leg = ax2.legend(loc="upper left", bbox_to_anchor=(0, -0.3), ncol=2)
+    leg = ax2.legend(loc="upper left", bbox_to_anchor=(0, -0.3), ncol=1)
     for h in leg.legend_handles:
         h.set_color(G.TEXT_2)
     fig.suptitle("Sensitivities (alpha = 0.5, face value)", x=0.01, ha="left", fontsize=11, color=G.TEXT)
@@ -130,15 +136,15 @@ def main() -> None:
                 print(f"    {gap:14s} {thai:14s} first EV {fe!s:5s} 2026-2050: {r.saving_2026_2050_Mt:6.1f} Mt "
                       f"({r.saving_2026_2050_pct:5.1%})  {r.window}: {r.saving_window_Mt:6.1f} Mt "
                       f"({r.saving_window_pct:5.1%})  retire {r.retirements_2026:,.0f} / {r.retirements_2037:,.0f}")
-    print("\nPer-car crossover vs hybrid by vehicle life (P66), alpha = 0.5")
+    print("\nPer-car crossover vs hybrid: survival-weighted (default) vs fixed lives (P66), alpha = 0.5")
     for gap in REAL_WORLD_GAP:
         for thai in THAI_GRID:
-            v = life[(life.thai_grid == thai) & (life.gap_case == gap)].set_index("service_life")["crossover_vs_hybrid"]
+            v = life[(life.thai_grid == thai) & (life.gap_case == gap)].set_index("per_car_life")["crossover_vs_hybrid"]
             print(f"  {gap:14s} {thai:14s} " + "  ".join(
-                f"L={L}: {'none' if pd.isna(v[L]) else int(v[L])}" for L in sorted(SERVICE_LIFE.values())))
+                f"{c.split(' (')[0]}: {'none' if pd.isna(v[c]) else int(v[c])}" for c in LIFE_CASES))
     G.save(plot(fleet, life), "sensitivities", fleet)
-    life.to_csv(G.OUT / "sensitivities_service_life.csv", index=False)
-    print(f"Also saved {G.OUT / 'sensitivities_service_life.csv'}")
+    life.to_csv(G.OUT / "sensitivities_per_car_life.csv", index=False)
+    print(f"Also saved {G.OUT / 'sensitivities_per_car_life.csv'}")
 
 
 if __name__ == "__main__":
