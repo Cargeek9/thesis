@@ -26,6 +26,7 @@ Fleet stock model
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -241,6 +242,46 @@ def starting_fleet(survival: Survival, year: int = BASE_YEAR) -> np.ndarray:
     if snap[dlt_data.UNSPECIFIED]:
         x *= snap.sum() / x.sum()
     return x
+
+
+def starting_fleet_by_type(survival: Survival, year: int = BASE_YEAR) -> dict[str, np.ndarray]:
+    """End-of-`year` stock by DLT fuel type (dlt_data.FUEL_TYPES) and single age.
+
+    Recent ages: age a = year - r for each registration year r with a fuel_newreg file;
+    that age's car count (starting_fleet) is split by year r's registration fuel mix.
+    Older ages: each type's remaining cars (fuel_stock total - its recent-age cars) are
+    spread over the older ages in proportion to each age's car count, so every older
+    age has the same mix. Totals by type equal the stock file's (after mapping).
+    If only the base-year file exists, it covers age 0 only and ages 1-4 use the
+    residual split (warned).
+    """
+    ages = starting_fleet(survival, year)
+    totals = dlt_data.by_fuel_type(dlt_data.fuel_stock())
+    totals = totals * ages.sum() / totals.sum()  # same N (they agree exactly for 2025)
+    reg_years = [r for r in dlt_data.fuel_newreg_years() if r <= year]
+    if not reg_years or max(reg_years) != year:
+        raise FileNotFoundError(f"No fuel_newreg_{year}.xls: cannot split age 0 by fuel")
+    recent = sorted(year - r for r in reg_years)
+    if recent != list(range(len(recent))):
+        raise ValueError(f"fuel_newreg years {reg_years} are not consecutive back from {year}")
+    if len(recent) == 1:
+        warnings.warn(
+            f"Only fuel_newreg_{year} exists: ages 1-4 use the residual (older-car) fuel split",
+            stacklevel=2,
+        )
+    out = {k: np.zeros_like(ages) for k in dlt_data.FUEL_TYPES}
+    for a in recent:
+        mix = dlt_data.fuel_mix(dlt_data.fuel_newreg(year - a))
+        for k in dlt_data.FUEL_TYPES:
+            out[k][a] = ages[a] * mix[k]
+    old = np.arange(len(ages)) > max(recent)
+    weights = ages * old / (ages * old).sum()
+    for k in dlt_data.FUEL_TYPES:
+        resid = totals[k] - out[k].sum()
+        if resid < 0:
+            raise ValueError(f"{k}: recent registrations exceed the {year} stock by {-resid:,.0f}")
+        out[k] = out[k] + resid * weights
+    return out
 
 
 # ---------------------------------------------------------------------------

@@ -49,3 +49,40 @@ def test_new_registrations_2025_close_to_under_one_year():
 def test_new_registrations_older_layout():
     # 2021-2023 workbooks have one sheet named after the year instead of "Total"
     assert D.new_registrations(2021) == 515_957
+
+
+# --- Fuel files ---------------------------------------------------------------------
+
+
+def test_fuel_stock_2025_ry1():
+    fs = D.fuel_stock()
+    assert fs["รวม"] == 12_522_390
+    assert fs["เบนซิน"] == 7_243_973
+    assert fs["ดีเซล"] == 3_847_883
+    assert fs["เบนซิน-ไฟฟ้า"] == 581_416
+    assert fs["ไฟฟ้า"] == 272_779
+    assert fs["เบนซิน-ไฟฟ้าแบบเสียบปลั๊ก"] == 80_846
+    assert fs["ไม่ระบุ"] == 2_943
+
+
+def test_fuel_newreg_2025_ry1():
+    r = D.fuel_newreg(2025)
+    assert r["รวม"] == 530_249
+    assert r["เบนซิน-ไฟฟ้า"] == 136_323
+    assert r["เบนซิน"] == 132_967
+    assert r["ดีเซล"] == 122_804
+    assert r["ไฟฟ้า"] == 118_722
+
+
+def test_every_fuel_column_mapped():
+    for counts in [D.fuel_stock()] + [D.fuel_newreg(y) for y in D.fuel_newreg_years()]:
+        assert set(counts) - {"รวม"} <= set(D.FUEL_MAP)
+
+
+def test_by_fuel_type_spreads_unspecified():
+    fs = D.fuel_stock()
+    t = D.by_fuel_type(fs)
+    assert t.sum() == pytest.approx(fs["รวม"])
+    known = {k: sum(v for c, v in fs.items() if D.FUEL_MAP.get(c) == k) for k in D.FUEL_TYPES}
+    assert t["ev"] == pytest.approx(known["ev"] * fs["รวม"] / sum(known.values()))
+    assert known["gasoline"] > fs["เบนซิน"]  # gas blends counted as gasoline

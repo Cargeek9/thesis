@@ -20,6 +20,7 @@ age. "<1" is age 0 (registered during Y); ">20" is ages 21 and up.
 from __future__ import annotations
 
 import re
+import warnings
 from functools import lru_cache
 from pathlib import Path
 
@@ -195,3 +196,140 @@ def new_registration_years() -> list[int]:
         for p in DLT_DIR.glob("newcar_*.xlsx")
         if (m := re.match(r"newcar_(\d{4})", p.name))
     )
+
+
+# ---------------------------------------------------------------------------
+# Fleet and new registrations by fuel (รย.1)
+# ---------------------------------------------------------------------------
+
+# Fuel column -> model fuel type. Every column header in the DLT fuel files must appear
+# here (unknown headers raise), so a new column cannot be dropped silently.
+#   gasoline: เบนซิน plus every gas/blend column that runs on gasoline or gas (LPG, CNG,
+#             LNG, gasoline-ethanol, and the LPG-gasoline mild hybrid). Gas-converted cars
+#             are counted as gasoline cars: they are gasoline engines, and their gas use
+#             is not modeled separately.
+#   diesel:   ดีเซล and the diesel blends, plus diesel hybrids (ดีเซล-ไฟฟ้า, about 0.1% of
+#             the fleet).
+#   hybrid:   เบนซิน-ไฟฟ้า (gasoline hybrids, HEV).
+#   ev:       ไฟฟ้า (battery EVs).
+#   phev:     plug-in hybrids, gasoline or diesel.
+#   None:     unspecified, hydrogen, and no fuel: spread across the types in proportion.
+FUEL_MAP: dict[str, str | None] = {
+    "เบนซิน": "gasoline",
+    "ก๊าซ LPG": "gasoline",
+    "LPGและเบนซิน": "gasoline",
+    "CNG": "gasoline",
+    "CNG-เบนซิน": "gasoline",
+    "CNG-LPG": "gasoline",
+    "CNG-LPG-เบนซิน": "gasoline",
+    "LPG-เบนซิน-ไฟฟ้า": "gasoline",
+    "LNG": "gasoline",
+    "เบนซิน-เอทานอล": "gasoline",
+    "ดีเซล": "diesel",
+    "LPGและดีเซล": "diesel",
+    "CNG-ดีเซล": "diesel",
+    "ดีเซล-ไฟฟ้า": "diesel",
+    "LPG-ดีเซล-ไฟฟ้า": "diesel",
+    "LNG - ดีเซล": "diesel",
+    "เบนซิน-ไฟฟ้า": "hybrid",
+    "ไฟฟ้า": "ev",
+    "เบนซิน-ไฟฟ้าแบบเสียบปลั๊ก": "phev",
+    "ดีเซล-ไฟฟ้าแบบเสียบปลั๊ก": "phev",
+    "LPG-เบนซิน-ไฟฟ้าแบบเสียบปลั๊ก": "phev",
+    "LPG-ดีเซล-ไฟฟ้าแบบเสียบปลั๊ก": "phev",
+    "ไม่ระบุ": None,
+    "ไฮโดรเจน": None,
+    "ไม่ใช้เชื้อเพลิง": None,
+}
+FUEL_TYPES = ("gasoline", "diesel", "hybrid", "ev", "phev")
+_TOTAL_CELL = "รวม"
+
+
+def _norm(x) -> str:
+    return " ".join(str(x).split()) if x is not None else ""
+
+
+def _fuel_row(rows: list[list], name: str) -> dict[str, int]:
+    """Find the fuel header row (the one containing the cell "รวม") and the รย.1 row."""
+    hdr_i = hdr_j = None
+    for i, row in enumerate(rows):
+        for j, v in enumerate(row):
+            if _norm(v) == _TOTAL_CELL:
+                hdr_i, hdr_j = i, j
+                break
+        if hdr_i is not None:
+            break
+    if hdr_i is None:
+        raise ValueError(f"{name}: no fuel header row with cell {_TOTAL_CELL!r}")
+    header = [_norm(v) for v in rows[hdr_i]]
+    hits = [r for r in rows[hdr_i + 1 :] if is_ry1(_norm(r[0]))]
+    if len(hits) != 1:
+        raise ValueError(f"{name}: expected one รย.1 row, found {len(hits)}")
+    row = hits[0]
+    out = {}
+    for j in range(hdr_j, len(header)):
+        h = header[j]
+        if not h:
+            continue
+        v = row[j] if j < len(row) else 0
+        out[h] = int(round(float(v))) if v not in (None, "") else 0
+    unknown = set(out) - set(FUEL_MAP) - {_TOTAL_CELL}
+    if unknown:
+        raise ValueError(f"{name}: unmapped fuel columns {sorted(unknown)}; add them to FUEL_MAP")
+    diff = sum(v for k, v in out.items() if k != _TOTAL_CELL) - out[_TOTAL_CELL]
+    if abs(diff) > 1e-4 * out[_TOTAL_CELL]:
+        raise ValueError(f"{name}: fuel columns differ from the total by {diff:+,}")
+    if diff:  # source rounding, e.g. 2022 รย.1 columns sum to 610,129 vs total 610,130
+        warnings.warn(f"{name}: รย.1 fuel columns differ from the stated total by {diff:+,}", stacklevel=2)
+    return out
+
+
+@lru_cache(maxsize=None)
+def fuel_stock(path: str | Path = DLT_DIR / "fuel_stock_2025.xlsx") -> dict[str, int]:
+    """รย.1 stock by DLT fuel column at the end of 2025 (first, national, sheet); key "รวม" = total."""
+    import openpyxl
+
+    path = Path(path)
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    try:
+        rows = [list(r) for r in wb[wb.sheetnames[0]].iter_rows(values_only=True)]
+    finally:
+        wb.close()
+    return _fuel_row(rows, path.name)
+
+
+def fuel_newreg_years() -> list[int]:
+    return sorted(int(m.group(1)) for p in DLT_DIR.glob("fuel_newreg_*.xls")
+                  if (m := re.match(r"fuel_newreg_(\d{4})\.xls$", p.name)))
+
+
+@lru_cache(maxsize=None)
+def fuel_newreg(year: int) -> dict[str, int]:
+    """รย.1 registrations by DLT fuel column during `year` (first, national, sheet)."""
+    import xlrd
+
+    path = DLT_DIR / f"fuel_newreg_{year}.xls"
+    sh = xlrd.open_workbook(str(path)).sheet_by_index(0)
+    rows = [[c.value for c in sh.row(r)] for r in range(sh.nrows)]
+    return _fuel_row(rows, path.name)
+
+
+def by_fuel_type(counts: dict[str, int]) -> pd.Series:
+    """Map DLT fuel columns to FUEL_TYPES; spread unspecified cars in proportion."""
+    s = pd.Series(0.0, index=list(FUEL_TYPES))
+    unspec = 0.0
+    for col, n in counts.items():
+        if col == _TOTAL_CELL:
+            continue
+        t = FUEL_MAP[col]
+        if t is None:
+            unspec += n
+        else:
+            s[t] += n
+    return s + unspec * s / s.sum()
+
+
+def fuel_mix(counts: dict[str, int]) -> pd.Series:
+    """Shares of FUEL_TYPES."""
+    s = by_fuel_type(counts)
+    return s / s.sum()

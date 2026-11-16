@@ -160,3 +160,35 @@ def test_survival_cases_read_register():
 
 def test_fleet_size_register_matches_dlt():
     assert F.fleet_size() == D.stock_by_year().loc[2025] == D.total_by_snapshot().loc[2025]
+
+
+# --- Starting fleet by fuel type --------------------------------------------------
+
+
+def test_starting_fleet_by_type_totals(sv):
+    by = F.starting_fleet_by_type(sv)
+    totals = D.by_fuel_type(D.fuel_stock())
+    for k in D.FUEL_TYPES:
+        assert by[k].sum() == pytest.approx(totals[k], rel=1e-9)
+    np.testing.assert_allclose(sum(by.values()), F.starting_fleet(sv), rtol=1e-9)
+    assert min(v.min() for v in by.values()) >= 0
+
+
+def test_starting_fleet_recent_ages_use_registration_mix(sv):
+    by = F.starting_fleet_by_type(sv)
+    ages = F.starting_fleet(sv)
+    for r in D.fuel_newreg_years():
+        a = 2025 - r
+        mix = D.fuel_mix(D.fuel_newreg(r))
+        assert by["ev"][a] == pytest.approx(ages[a] * mix["ev"])
+    # older ages share one mix
+    old = max(2025 - r for r in D.fuel_newreg_years()) + 1
+    assert by["diesel"][old] / ages[old] == pytest.approx(by["diesel"][old + 10] / ages[old + 10])
+
+
+def test_starting_fleet_only_2025_file_warns(sv, monkeypatch):
+    monkeypatch.setattr(D, "fuel_newreg_years", lambda: [2025])
+    with pytest.warns(UserWarning, match="ages 1-4 use the residual"):
+        by = F.starting_fleet_by_type(sv)
+    totals = D.by_fuel_type(D.fuel_stock())
+    assert by["hybrid"].sum() == pytest.approx(totals["hybrid"])
