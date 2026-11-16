@@ -13,7 +13,7 @@ from thesis.scenarios import T0, T_END, AfterDecision
 
 M0 = 10_673_120.0
 M_FUEL = 7.2e6
-E_EV, E_HEV, E_ECO = 107.3466, 2126.6 / 27.8, 2126.6 / 23.3
+E_EV, E_HEV, E_ECO = 107.3466, 2162.3 / 27.8, 2162.3 / 23.3
 KM, L = 15_000, 20
 
 
@@ -74,7 +74,7 @@ def test_thai_built_needs_delta():
 
 
 def test_flat_grid_no_crossover(flat):
-    # Constant grid: Dolphin 107.35 g/km vs hybrid 76.50 never crosses
+    # Constant grid: Dolphin 107.35 g/km vs hybrid 77.78 never crosses
     c = A.crossover(flat)
     assert c.year is None and "no crossover" in str(c)
 

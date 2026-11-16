@@ -65,7 +65,10 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
     P15 Green NCAP = 11.88 t (generic global supply chain; fixed benchmark only).
   - Grids: P16 China 0.5777 kg/kWh (2024); P19 Thailand 0.5562 kg/kWh lifecycle; P20 Thai
     project factor 0.4682 (sensitivity); P63 marginal gas 0.434 (sensitivity).
-  - Fuel: P23 E20 combustion, fossil only, 1.7524 kg/L; P24 E20 upstream 0.3742 kg/L.
+  - Fuel: P23 E20 combustion, fossil only, 1.7881 kg/L (TGO on-road entry); P24 E20
+    upstream 0.3742 kg/L. Diesel B7: P75 combustion, fossil only, 2.5504 kg/L (TGO
+    on-road); P76 upstream 0.3672 kg/L; P77 Thai diesel car fuel use 8.08 L/100 km
+    (about 236 g/km well-to-wheel).
   - Incumbents: P25 Honda City e:HEV 27.8 km/L; P60 fleet average 7.86 L/100 km;
     P61 older car 10 km/L; P62 new eco car 23.3 km/L. P58 real-world gap cases.
   - Driving: P57 mileage by age m(a) = 20,991.61 - 685.22a km/yr; P27 flat cases (sensitivity).
@@ -224,10 +227,12 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 
 - P10: 6.5 + 60.48 x 69 / 1000 = 10.673 t.  P15: 11.88 t.
 - Dolphin on today's Thai grid: 19.3 / 100 x 0.5562 x 1000 = 107.35 g/km.
-- E20 well-to-wheel: 1.7524 + 0.3742 = 2.1266 kg/L.
-- Honda City well-to-wheel at face value: 76.50 g/km (P26). Break-even real-world gap: 40.3% (P59).
-- Older car (10 km/L): 212.66 g/km; constant-grid payback = 10,673,120 / (212.66 - 107.35)
-  = about 101,350 km. (The older figure of about 109,000 km used tailpipe-only P23; superseded.)
+- E20 well-to-wheel: 1.7881 + 0.3742 = 2.1623 kg/L. (Was 2.1266 with the earlier P23
+  of 1.7524; P23 now uses TGO's on-road E20 entry.)
+- Honda City well-to-wheel at face value: 77.78 g/km (P26, rounded 77.8). Break-even
+  real-world gap: 38.0% (P59).
+- Older car (10 km/L): 216.23 g/km; constant-grid payback = 10,673,120 / (216.23 - 107.35)
+  = about 98,030 km. (Earlier figures of about 101,350 and 109,000 km are superseded.)
 - Honda City, today's grid, face value: no payback ever.
 - A flat grid path and flat mileage must reproduce the constant-grid answers exactly.
 - The fleet model with no links between years must reproduce the single-car crossover year

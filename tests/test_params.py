@@ -13,7 +13,7 @@ def test_unit_conversion_to_grams_and_per_km():
     assert P.get("P16") == pytest.approx(577.7)  # kg/kWh -> g/kWh
     assert P.get("P19") == pytest.approx(556.2)
     assert P.get("P20") == pytest.approx(468.2)  # t/MWh -> g/kWh
-    assert P.get("P23") == pytest.approx(1752.4)  # kg/L -> g/L
+    assert P.get("P23") == pytest.approx(1788.1)  # kg/L -> g/L
     assert P.get("P03") == pytest.approx(0.193)  # kWh/100 km -> kWh/km
     assert P.get("P60") == pytest.approx(0.0786)  # L/100 km -> L/km
     assert P.get("P25") == 27.8  # km/L unchanged
@@ -50,7 +50,7 @@ def test_dolphin_on_todays_thai_grid():
 
 
 def test_E20_well_to_wheel():
-    assert P.get("P23") + P.get("P24") == pytest.approx(2126.6)
+    assert P.get("P23") + P.get("P24") == pytest.approx(2162.3)
 
 
 def test_P57_mileage_formula():

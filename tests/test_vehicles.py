@@ -40,18 +40,18 @@ def test_negative_age_raises():
 
 
 def test_E20_wtw():
-    assert V.fuel_wtw_g_per_L() == pytest.approx(2126.6)
+    assert V.fuel_wtw_g_per_L() == pytest.approx(2162.3)
 
 
 def test_honda_city_face_value_matches_P26():
     e = V.fuel_car_g_per_km("honda_city")
-    assert e == pytest.approx(76.50, abs=0.005)
-    assert e == pytest.approx(P.get("P26"), abs=0.005)
+    assert e == pytest.approx(77.78, abs=0.005)
+    assert e == pytest.approx(P.get("P26"), abs=0.05)  # register rounds P26 to 77.8
 
 
-def test_honda_city_gap_cases():  # P26 note: ~91.8 at 20%, ~106.3 at 39%
-    assert V.fuel_car_g_per_km("honda_city", gap=REAL_WORLD_GAP["wltp_era"]) == pytest.approx(91.8, abs=0.05)
-    assert V.fuel_car_g_per_km("honda_city", gap=REAL_WORLD_GAP["nedc_analogue"]) == pytest.approx(106.3, abs=0.05)
+def test_honda_city_gap_cases():  # P26 note: ~93.3 at 20%, ~108.1 at 39%
+    assert V.fuel_car_g_per_km("honda_city", gap=REAL_WORLD_GAP["wltp_era"]) == pytest.approx(93.34, abs=0.05)
+    assert V.fuel_car_g_per_km("honda_city", gap=REAL_WORLD_GAP["nedc_analogue"]) == pytest.approx(108.11, abs=0.05)
 
 
 def test_gap_follows_tag():
@@ -77,9 +77,9 @@ def test_same_gain_for_every_new_car_type():
 
 
 def test_other_incumbents():
-    assert V.fuel_car_g_per_km("older_car") == pytest.approx(212.66)
-    assert V.fuel_car_g_per_km("fleet_average") == pytest.approx(0.0786 * 2126.6)  # L/100 km input
-    assert V.fuel_car_g_per_km("eco_car") == pytest.approx(2126.6 / 23.3)
+    assert V.fuel_car_g_per_km("older_car") == pytest.approx(216.23)
+    assert V.fuel_car_g_per_km("fleet_average") == pytest.approx(0.0786 * 2162.3)  # L/100 km input
+    assert V.fuel_car_g_per_km("eco_car") == pytest.approx(2162.3 / 23.3)
 
 
 def test_model_year_gain():
@@ -109,7 +109,7 @@ def test_break_even_gap_P59():
 
 def test_constant_grid_payback_older_car():
     saving = V.fuel_car_g_per_km("older_car") - V.dolphin_g_per_km(2025, thai_scenario="flat")
-    assert V.m0_icct() / saving == pytest.approx(101_350, rel=1e-4)
+    assert V.m0_icct() / saving == pytest.approx(98_030, rel=1e-4)
 
 
 def test_honda_city_no_payback_today():

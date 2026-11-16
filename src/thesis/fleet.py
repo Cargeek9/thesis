@@ -127,7 +127,7 @@ def fitted_parameters(path: str | Path = FIT_PATH) -> dict[str, float]:
     if not p.exists():
         raise FileNotFoundError(
             f"{p} not found: run `uv run python scripts/calibrate_survival.py`, "
-            "or add the survival rows to data/register.csv"
+            "or add the survival rows to the register"
         )
     d = json.loads(p.read_text())
     return {"L": float(d["L"]), "beta": float(d["beta"])}
