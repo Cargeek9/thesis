@@ -7,6 +7,9 @@ requires-python = ">=3.13"
 dependencies = [
     "pandas>=2.2",
     "numpy>=2.0",
+    "xlrd>=2.0.2",
+    "openpyxl>=3.1.5",
+    "scipy>=1.18.1",
 ]
 
 [dependency-groups]

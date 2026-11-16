@@ -149,3 +149,38 @@ INCUMBENTS = {
 
 # New-car production emissions for the aggregate model (register IDs).
 NEW_CAR_PRODUCTION = {"gasoline": "P47", "hybrid": "P48"}
+
+
+# ---------------------------------------------------------------------------
+# Fleet model (aggregate): survival and calendar-year accounting (Luke, 2026-11-15)
+# ---------------------------------------------------------------------------
+
+# Logistic survival cases: key -> (planned register ID, fallback until that row exists).
+# "fit" = outputs/survival_fit.json from scripts/calibrate_survival.py (DLT age snapshots).
+# The short-life case uses L = 20 (same as P66 long service life) with the fitted beta.
+# IDs P71-P73 are PROPOSED rows; until Luke adds them the fallbacks apply.
+SURVIVAL_CASES = {
+    "fitted": {"L": ("P71", "fit"), "beta": ("P72", "fit")},
+    "short_life": {"L": ("P73", SERVICE_LIFE["long"]), "beta": ("P72", "fit")},
+}
+DEFAULT_SURVIVAL = "fitted"
+
+# Decision years: the planner chooses the new-car mix each year 2026-2037 (= T0..T_END).
+DECISION_YEARS = range(T0, T_END + 1)
+
+
+class AfterDecision(str, Enum):
+    """New-car mix after the last decision year (2037)."""
+
+    REPEAT_LAST = "repeat_last"  # default: every later year repeats the 2037 mix
+    FIXED = "fixed"  # a given mix (AggSetup.after_mix) every later year
+
+
+DEFAULT_AFTER_DECISION = AfterDecision.REPEAT_LAST
+
+# Accounting window ends (calendar-year accounting from T0). Grids frozen after 2037.
+WINDOW_END = {"default": 2050, "short": 2045, "long": 2055}
+
+# Starting-fleet composition by type (shares of the end-2025 stock, every age alike).
+# Default: all fleet-average gasoline (P60). Fleet-by-fuel data still being collected.
+DEFAULT_START_SHARES = {"existing_gasoline": 1.0}

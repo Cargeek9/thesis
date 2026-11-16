@@ -1,0 +1,136 @@
+"""Tests for thesis.fleet: survival curve, rebuild and calibration, fixed-size stock model."""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from thesis import dlt_data as D
+from thesis import fleet as F
+
+L_TEST, BETA_TEST = 29.0, 0.34
+
+
+@pytest.fixture(scope="module")
+def sv():
+    return F.logistic(L_TEST, BETA_TEST)
+
+
+# --- Survival curve ------------------------------------------------------------
+
+
+@pytest.mark.parametrize("L, beta", [(29.1, 0.343), (20, 0.343), (10, 1.5), (40, 0.05)])
+def test_survival_properties(L, beta):
+    s = F.logistic(L, beta)
+    S = s.cumulative
+    assert S[0] == 1.0
+    assert len(S) == F.MAX_AGE + 1
+    assert np.all(np.diff(S) <= 0)
+    assert np.all((s.annual >= 0) & (s.annual <= 1))
+
+
+def test_survival_formula():
+    S = F.logistic_S(29.0, 0.34)
+    raw = lambda a: 1 - 1 / (1 + np.exp(-0.34 * (a - 29.0)))  # noqa: E731
+    assert S[25] == pytest.approx(raw(25) / raw(0))
+    assert F.logistic(29.0, 0.34).annual[24] == pytest.approx(raw(25) / raw(24))  # s(25)
+    assert S[29] == pytest.approx(0.5 / raw(0))
+
+
+def test_fixed_life():
+    s = F.fixed_life(20)
+    assert s.cumulative[19] == 1 and s.cumulative[20] == 0
+    assert s.mean_life() == 20
+
+
+# --- Rebuild and calibration -----------------------------------------------------
+
+
+def test_rebuild_matches_totals_and_flags_2004(sv):
+    stock = D.stock_for_rebuild()
+    rb = F.rebuild(stock, sv)
+    for y in stock.index:
+        assert rb.ages[y].sum() == pytest.approx(stock[y])
+    assert 2004 in rb.scaled_years
+    assert rb.new[2004] == 0
+    assert (rb.new.dropna() >= 0).all()
+
+
+def test_rebuild_first_year_is_steady_state(sv):
+    stock = pd.Series([1000.0, 1000.0, 1000.0], index=[2000, 2001, 2002])
+    rb = F.rebuild(stock, sv)
+    for y in stock.index:
+        np.testing.assert_allclose(rb.ages[y], sv.steady_state(1000.0), atol=1e-9)
+
+
+@pytest.mark.parametrize("L, beta", [(24.0, 0.45), (32.0, 0.25)])
+def test_calibration_recovers_known_parameters(L, beta):
+    stock = D.stock_for_rebuild()
+    years = list(range(2020, 2026))
+    synthetic = F.predicted_band_shares(stock, L, beta, years)
+    fit = F.fit_survival(stock, synthetic)
+    assert fit.L == pytest.approx(L, abs=1e-3)
+    assert fit.beta == pytest.approx(beta, abs=1e-4)
+    assert fit.rmse < 1e-6
+
+
+# --- Starting fleet -------------------------------------------------------------
+
+
+def test_starting_fleet_matches_2025_snapshot(sv):
+    x = F.starting_fleet(sv)
+    w = D.age_bands_wide().loc[2025]
+    assert x.sum() == pytest.approx(F.fleet_size())
+    assert F.fleet_size() == 12_522_390
+    np.testing.assert_allclose(F.band_shares_from_ages(x), (w[list(D.BAND_LABELS)] / w.sum()).to_numpy())
+    assert x[0] == pytest.approx(500_764)
+    # split bands follow the rebuilt 2025 shape
+    rb = F.rebuild(D.stock_for_rebuild(), sv).ages[2025]
+    np.testing.assert_allclose(x[11:16] / x[11:16].sum(), rb[11:16] / rb[11:16].sum())
+
+
+# --- Stock model ---------------------------------------------------------------
+
+
+TYPES = ("old", "a", "b")
+
+
+def test_fleet_size_constant_and_sales_equal_retirements(sv):
+    start = {"old": F.starting_fleet(sv)}
+    n = start["old"].sum()
+    mix = lambda y: {"a": 0.3, "b": 0.7}  # noqa: E731
+    fs = F.simulate(start, sv, range(2026, 2051), mix, TYPES)
+    np.testing.assert_allclose(fs.total_stock().to_numpy(), n)
+    np.testing.assert_allclose(fs.sales.sum(axis=1).to_numpy(), fs.retirements.to_numpy())
+    np.testing.assert_allclose(fs.sales["a"] / fs.retirements, 0.3)
+    assert fs.sales["old"].sum() == 0
+    tab = fs.retirements_table()
+    assert list(tab.columns) == ["retirements", "share_of_fleet", "new_sales"]
+
+
+def test_steady_state_reproduces_itself(sv):
+    ss = sv.steady_state(12_522_390)
+    fs = F.simulate({"old": ss}, sv, [2026], lambda y: {"a": 1.0}, TYPES)
+    total = sum(fs.stock[k].loc[2026].to_numpy() for k in TYPES)
+    np.testing.assert_allclose(total, ss, rtol=1e-12)
+
+
+def test_cars_at_max_age_all_retire():
+    sv = F.logistic(29.0, 0.34)
+    start = np.zeros(F.MAX_AGE + 1)
+    start[F.MAX_AGE] = 100.0
+    fs = F.simulate({"old": start}, sv, [2026], lambda y: {"a": 1.0}, TYPES)
+    assert fs.retirements[2026] == pytest.approx(100.0)
+    assert fs.stock["a"].loc[2026, 0] == pytest.approx(100.0)
+
+
+def test_cohorts_keep_type(sv):
+    fs = F.simulate({"old": sv.steady_state(1000)}, sv, [2026, 2027], lambda y: {"a": 1.0} if y == 2026 else {"b": 1.0}, TYPES)
+    assert fs.stock["a"].loc[2027, 1] == pytest.approx(fs.sales.loc[2026, "a"] * sv.annual[0])
+    assert fs.stock["a"].loc[2027, 0] == 0
+
+
+def test_bad_mix_rejected(sv):
+    with pytest.raises(ValueError):
+        F.simulate({"old": sv.steady_state(10)}, sv, [2026], lambda y: {"a": 0.5}, TYPES)
+    with pytest.raises(ValueError):
+        F.simulate({"old": sv.steady_state(10)}, sv, [2026], lambda y: {"zzz": 1.0}, TYPES)

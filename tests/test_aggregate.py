@@ -3,11 +3,13 @@
 from dataclasses import replace
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from thesis import aggregate as A
+from thesis import fleet as F
 from thesis import vehicles as V
-from thesis.scenarios import T0, T_END, EndOfHorizon
+from thesis.scenarios import T0, T_END, AfterDecision
 
 M0 = 10_673_120.0
 M_FUEL = 7.2e6
@@ -92,35 +94,151 @@ def test_at_start_flag(main):
         assert c.at_start and "at or before" in str(c)
 
 
-# --- Fleet ---------------------------------------------------------------------
+# --- Fleet: calendar-year accounting -------------------------------------------
+
+SV = F.logistic(29.0, 0.34)  # explicit curve: tests do not depend on outputs/
 
 
-@pytest.mark.parametrize("eoh", [EndOfHorizon.FULL_LIFE, EndOfHorizon.SPREAD])
+@pytest.fixture
+def fleet_setup():
+    return A.AggSetup(alpha=0.5, survival=SV)
+
+
+def _fixed_life_setup(**kw):
+    # Every car lives exactly L years; window covers the whole life of every car sold
+    # in the decision years (2026..2037 + L - 1).
+    base = dict(alpha=0.5, survival=F.fixed_life(L), service_life=L, window_end=T_END + L - 1,
+                after_decision=AfterDecision.FIXED, after_mix=(("gasoline", 1.0),))
+    base.update(kw)
+    return A.AggSetup(**base)
+
+
+def _small_start(sv, n=1000.0):
+    return {"existing_gasoline": sv.steady_state(n)}
+
+
+@pytest.mark.parametrize("gain, gap", [(0.0, "face_value"), (0.01, "nedc_analogue")])
+def test_calendar_accounting_equals_sum_of_lifetimes(gain, gap):
+    s = _fixed_life_setup(efficiency_gain=gain, gap_case=gap)
+    mix = {y: {A.TYPES[(y - T0) % 3]: 0.6, A.TYPES[(y - T0 + 1) % 3]: 0.4} for y in range(T0, T_END + 1)}
+    res = A.fleet_plan(s, mix=mix, start=_small_start(s.survival))
+    c = res.by_cohort
+    new = c[c["type"].isin(A.TYPES) & (c["model_year"] <= T_END)]
+    expected = sum(res.sales.loc[y, k] * A.lifetime(s, k, y).total
+                   for y in range(T0, T_END + 1) for k in A.TYPES)
+    assert new[["production", "driving"]].to_numpy().sum() == pytest.approx(expected, rel=1e-10)
+    # per cohort too
+    for (y, k), g in new.groupby(["model_year", "type"]):
+        assert g[["production", "driving"]].to_numpy().sum() == pytest.approx(
+            res.sales.loc[y, k] * A.lifetime(s, k, y).total, rel=1e-10)
+
+
+@pytest.mark.parametrize("alpha", [0.0, 0.5, 1.0])
 @pytest.mark.parametrize("gap", ["face_value", "wltp_era", "nedc_analogue"])
-def test_fleet_without_links_reproduces_crossover(main, eoh, gap):
-    s = replace(main, gap_case=gap, end_of_horizon=eoh)
-    truncate = eoh is EndOfHorizon.SPREAD
-    retire = {t: 1000.0 for t in range(T0, T_END + 1)}
-    res = A.fleet_plan(s, retire, choices=("ev", "hybrid"))
-    assert res.first_ev_year == A.crossover(s, truncate=truncate).year
-    tab = A.lifetime_table(s, truncate=truncate)
-    for t in retire:  # every year's whole cohort goes to the lower-Lambda type
+def test_fleet_without_links_reproduces_crossover(alpha, gap):
+    s = _fixed_life_setup(alpha=alpha, gap_case=gap)
+    res = A.fleet_plan(s, choices=("ev", "hybrid"), start=_small_start(s.survival))
+    assert res.first_ev_year == A.crossover(s).year
+    tab = A.lifetime_table(s)
+    for t in range(T0, T_END + 1):
         best = "ev" if tab.loc[t, "ev"] < tab.loc[t, "hybrid"] else "hybrid"
-        assert res.mix.loc[t, best] == 1000.0
-    assert res.total == pytest.approx(sum(1000.0 * tab.loc[t, ["ev", "hybrid"]].min() for t in retire))
+        assert res.mix.loc[t, best] == 1.0
 
 
-def test_fleet_scales_with_retirements(main):
-    a = A.fleet_plan(main, {2026: 1.0, 2030: 2.0})
-    b = A.fleet_plan(main, {2026: 10.0, 2030: 20.0})
-    assert b.total == pytest.approx(10 * a.total)
-    assert np.array_equal(a.mix.to_numpy() > 0, b.mix.to_numpy() > 0)
+def test_cohort_cost_with_fixed_life_is_lambda():
+    s = _fixed_life_setup(efficiency_gain=0.01)
+    for k in A.TYPES:
+        assert A.cohort_cost(s, k, 2030) == pytest.approx(A.lifetime(s, k, 2030).total)
 
 
-def test_fleet_input_checks(main):
+def test_fleet_size_and_sales(fleet_setup):
+    res = A.fleet_plan(fleet_setup, mix={"ev": 0.5, "hybrid": 0.5})
+    n = F.fleet_size()
+    np.testing.assert_allclose(res.fleet.total_stock().to_numpy(), n)
+    np.testing.assert_allclose(res.sales.sum(axis=1).to_numpy(), res.fleet.retirements.to_numpy())
+    assert list(res.emissions.index) == list(range(T0, 2051))
+
+
+def test_sales_do_not_depend_on_mix(fleet_setup):
+    a = A.fleet_plan(fleet_setup, mix={"ev": 1.0})
+    b = A.fleet_plan(fleet_setup, mix={"gasoline": 1.0})
+    np.testing.assert_allclose(a.fleet.retirements, b.fleet.retirements)
+    pd.testing.assert_frame_equal(A.retirements_table(fleet_setup), a.retirements)
+
+
+def test_optimal_mix_beats_alternatives(fleet_setup):
+    opt = A.fleet_plan(fleet_setup, choices=("ev", "hybrid"))
+    for m in ({"ev": 1.0}, {"hybrid": 1.0}, {"ev": 0.5, "hybrid": 0.5}):
+        assert opt.total <= A.fleet_plan(fleet_setup, mix=m).total * (1 + 1e-12)
+
+
+def test_after_decision_rules(fleet_setup):
+    mix = {y: {"hybrid": 1.0} for y in range(T0, T_END)} | {T_END: {"ev": 1.0}}
+    rep = A.fleet_plan(fleet_setup, mix=mix)
+    assert (rep.sales.loc[T_END + 1:, "ev"] > 0).all() and rep.sales.loc[T_END + 1:, "hybrid"].sum() == 0
+    fixed = replace(fleet_setup, after_decision=AfterDecision.FIXED, after_mix=(("gasoline", 1.0),))
+    fx = A.fleet_plan(fixed, mix=mix)
+    assert fx.sales.loc[T_END + 1:, ["ev", "hybrid"]].to_numpy().sum() == 0
     with pytest.raises(ValueError):
-        A.fleet_plan(main, {2025: 1.0})
+        replace(fleet_setup, after_decision=AfterDecision.FIXED)
+
+
+@pytest.mark.parametrize("end", [2045, 2050, 2055])
+def test_window_sensitivities(fleet_setup, end):
+    res = A.fleet_plan(replace(fleet_setup, window_end=end), mix={"ev": 1.0})
+    assert res.emissions.index[-1] == end
+    assert res.emissions.index[0] == T0
+
+
+def test_production_counted_in_year_built(fleet_setup):
+    res = A.fleet_plan(fleet_setup, mix={"ev": 1.0})
+    for y in (2026, 2040):
+        assert res.production.loc[y, "ev"] == pytest.approx(res.sales.loc[y, "ev"] * A.production(fleet_setup, "ev", y))
+    assert res.production[["gasoline", "hybrid"]].to_numpy().sum() == 0
+
+
+def test_existing_fleet_driving_and_gap_rule(fleet_setup):
+    res = A.fleet_plan(fleet_setup, mix={"ev": 1.0})
+    st = res.fleet.stock["existing_gasoline"].loc[2026].to_numpy()
+    km = A.km_vector(fleet_setup, len(st))
+    e60 = V.fuel_car_g_per_km("fleet_average")
+    assert res.driving.loc[2026, "existing_gasoline"] == pytest.approx((st * km).sum() * e60)
+    # P58 gap reaches P60 only with the sensitivity flag
+    g = replace(fleet_setup, gap_case="nedc_analogue")
+    assert A.fleet_plan(g, mix={"ev": 1.0}).driving.loc[2026, "existing_gasoline"] == pytest.approx(
+        res.driving.loc[2026, "existing_gasoline"])
+    gs = replace(g, fleet_gap_sensitivity=True)
+    assert A.fleet_plan(gs, mix={"ev": 1.0}).driving.loc[2026, "existing_gasoline"] == pytest.approx(
+        1.39 * res.driving.loc[2026, "existing_gasoline"])
+
+
+def test_start_shares(fleet_setup):
+    s = replace(fleet_setup, start_shares=(("existing_gasoline", 0.8), ("existing_hybrid", 0.15), ("existing_ev", 0.05)))
+    res = A.fleet_plan(s, mix={"ev": 1.0})
+    tot = res.fleet.stock["existing_hybrid"].loc[2026].sum() / res.fleet.stock["existing_gasoline"].loc[2026].sum()
+    assert tot == pytest.approx(0.15 / 0.8)
     with pytest.raises(ValueError):
-        A.fleet_plan(main, {2026: -1.0})
+        replace(fleet_setup, start_shares=(("existing_gasoline", 0.5),))
+
+
+def test_model_year_efficiency_in_fleet(fleet_setup):
+    g = replace(fleet_setup, efficiency_gain=0.01, thai_scenario="flat")
+    res = A.fleet_plan(g, mix={"ev": 1.0})
+    c = res.by_cohort.set_index(["year", "type", "model_year"])
+    st = res.fleet.stock["ev"]
+    km = A.km_vector(g, st.shape[1])
+    for my in (2026, 2030):
+        a = 2035 - my
+        expect = st.loc[2035, a] * km[a] * V.dolphin_g_per_km(2035, "flat", model_year=my, gain=0.01)
+        assert c.loc[(2035, "ev", my), "driving"] == pytest.approx(expect)
+
+
+def test_fleet_input_checks(fleet_setup):
+    with pytest.raises(ValueError):
+        A.fleet_plan(fleet_setup, mix={"ev": 0.5})
+    with pytest.raises(ValueError):
+        A.fleet_plan(fleet_setup, mix={2026: {"ev": 1.0}})
     with pytest.raises(NotImplementedError):
-        A.fleet_plan(main, {2026: 1.0}, links="learning")
+        A.fleet_plan(fleet_setup, links="learning")
+    with pytest.raises(ValueError):
+        replace(fleet_setup, window_end=2030)

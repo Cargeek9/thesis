@@ -13,42 +13,70 @@ Lifetime emissions of a new car of type k bought in year t (model year t):
 
 Crossover = first t with Lambda_EV(t) < Lambda_HEV(t) (also available against gasoline).
 
-End-of-horizon (scenarios.EndOfHorizon):
-    FULL_LIFE (b)  each car counted over its full life L (the definition of Lambda).
-    SPREAD (a)     only years up to T count; production charged M * (years counted) / L.
-    Crossover defaults to full-life Lambda; the fleet model follows the setup's switch.
+Per-car diagnostics: lifetime() is full-life Lambda (L years, P57 by age, no survival
+curve); truncate=True gives the old option (a) truncated version. Crossover uses full life.
 
-Fleet model: fixed fleet, a given number of retirements each year (input, not in the
-register), each replaced by a chosen mix of new cars to minimize total emissions. The
-incumbent fleet's own emissions are the same in every mix, so they drop out. With nothing
-linking years, the problem separates by year and every retirement goes to the type with
-the lowest Lambda: the fleet must reproduce the single-car crossover. Learning by doing
-(links between years) is pending its parameters.
+Fleet model: calendar-year accounting (as in Milovanoff et al.'s fleet_lca_f.R)
+    Fixed fleet of N cars (end-2025 รย.1 stock), aged each year by the fitted survival
+    curve (thesis.fleet); new sales = retirements, split by the planner's mix. Then
+
+        total = sum_{y=2026}^{W} [ sum_k sales(y, k) M_k(y)
+                                  + sum_{a, k} stock(y, a, k) m(a + 1) e_k(y; model year y - a) ]
+
+    production counted in the year built; driving by end-of-year stock (P57: a car aged a
+    at the end of y is in its (a+1)-th year and drives m(a + 1) = V.annual_km(a)).
+    Decision years 2026-2037; after 2037 new sales repeat the 2037 mix (or a fixed mix).
+    Window W = 2050 by default (2045, 2055 sensitivities); grids frozen after 2037.
+    This replaces end-of-horizon options (a)/(b) in the aggregate model (the individual
+    model keeps them).
+
+    Starting fleet types are "existing_*" (built before 2026; production not counted;
+    no P67 gain): existing_gasoline = P60 fleet average (P58 gap only with
+    fleet_gap_sensitivity), existing_hybrid = P25 + gap, existing_ev = Dolphin.
+    New types: gasoline, hybrid, ev (as in Lambda).
+
+    Optimal mix: survival is the same for every type, so retirements and sales do not
+    depend on the mix, and total emissions are linear in each year's shares with no links
+    between years. Each decision year's sales go to the type with the lowest windowed
+    per-car cohort cost (production + survival-weighted driving inside the window); the
+    2037 cost also covers the later cohorts that repeat its mix. With every car living
+    exactly L years and a window covering every whole life, the cohort cost equals
+    Lambda, so the fleet reproduces the single-car crossover. Learning by doing (links
+    between years) is pending its parameters.
 
 All emissions in grams CO2e.
 """
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
 import pandas as pd
 
+from thesis import fleet as F
 from thesis import vehicles as V
 from thesis.scenarios import (
+    DECISION_YEARS,
+    DEFAULT_AFTER_DECISION,
     DEFAULT_BEYOND_PATH,
     DEFAULT_SERVICE_LIFE,
+    DEFAULT_START_SHARES,
+    DEFAULT_SURVIVAL,
     EFFICIENCY_GAIN,
     REAL_WORLD_GAP,
     T0,
     T_END,
+    WINDOW_END,
+    AfterDecision,
     BeyondPath,
-    EndOfHorizon,
 )
 
-TYPES = ("gasoline", "hybrid", "ev")
+TYPES = ("gasoline", "hybrid", "ev")  # new cars
+EXISTING_TYPES = ("existing_gasoline", "existing_hybrid", "existing_ev")  # built before 2026
+STOCK_TYPES = EXISTING_TYPES + TYPES
 _FUEL_CAR_MODEL = {"gasoline": "eco_car", "hybrid": "honda_city"}  # P62, P25
 
 
@@ -68,14 +96,29 @@ class AggSetup:
     battery_factor: str | float = "central"  # P64
     flat_km: float | None = None  # P27 case; overrides P57 if set
     beyond: BeyondPath = DEFAULT_BEYOND_PATH
-    end_of_horizon: EndOfHorizon = EndOfHorizon.SPREAD  # for the fleet model
-    horizon_end: int = T_END
+    horizon_end: int = T_END  # last decision / crossover year (2037)
+    # Fleet model (calendar-year accounting)
+    survival: str | F.Survival = DEFAULT_SURVIVAL  # case in scenarios.SURVIVAL_CASES
+    window_end: int = WINDOW_END["default"]  # 2050; 2045 and 2055 sensitivities
+    after_decision: AfterDecision = DEFAULT_AFTER_DECISION
+    after_mix: tuple[tuple[str, float], ...] | None = None  # for AfterDecision.FIXED
+    start_shares: tuple[tuple[str, float], ...] = tuple(DEFAULT_START_SHARES.items())
+    fleet_gap_sensitivity: bool = False  # apply P58 gap to existing P60 fleet average
 
     def __post_init__(self):
         if self.ev_build not in ("cn", "th"):
             raise ValueError("ev_build must be 'cn' or 'th'")
         if self.ev_build == "th" and self.delta_other is None:
             raise ValueError("Thai-built EV needs delta_other (P70, grams)")
+        if self.window_end < self.horizon_end:
+            raise ValueError("window_end must be >= the last decision year")
+        shares = dict(self.start_shares)
+        if set(shares) - set(EXISTING_TYPES) or not np.isclose(sum(shares.values()), 1.0):
+            raise ValueError(f"start_shares must be shares of {EXISTING_TYPES} summing to 1")
+        if AfterDecision(self.after_decision) is AfterDecision.FIXED:
+            if self.after_mix is None:
+                raise ValueError("AfterDecision.FIXED needs after_mix")
+            _check_mix(dict(self.after_mix))
 
     @property
     def gap(self) -> float:
@@ -92,8 +135,18 @@ def km_by_age(setup: AggSetup, age: int) -> float:
     return float(setup.flat_km) if setup.flat_km is not None else V.annual_km(age)
 
 
-def g_per_km(setup: AggSetup, k: str, t: int, model_year: int) -> float:
-    """Use-phase g/km in calendar year t of a type-k car of the given model year."""
+def g_per_km(setup: AggSetup, k: str, t: int, model_year):
+    """Use-phase g/km in calendar year t of a type-k car of the given model year.
+
+    k may be a new type (TYPES) or an existing-fleet type (EXISTING_TYPES; model year and
+    P67 gain ignored: fuel economy constant with age). model_year may be an array.
+    """
+    if k == "existing_gasoline":
+        return V.fuel_car_g_per_km("fleet_average", setup.gap, setup.fleet_gap_sensitivity)
+    if k == "existing_hybrid":
+        return V.fuel_car_g_per_km("honda_city", setup.gap)
+    if k == "existing_ev":
+        return V.dolphin_g_per_km(t, setup.thai_scenario, setup.consumption, beyond=setup.beyond)
     if k == "ev":
         return V.dolphin_g_per_km(
             t, setup.thai_scenario, setup.consumption,
@@ -193,18 +246,120 @@ def crossover(setup: AggSetup, against: str = "hybrid", years=None, truncate: bo
 
 
 # ---------------------------------------------------------------------------
-# Fleet model
+# Fleet model: calendar-year accounting
 # ---------------------------------------------------------------------------
+
+
+def _check_mix(m: dict) -> dict:
+    if set(m) - set(TYPES):
+        raise ValueError(f"mix types must be in {TYPES}; got {set(m)}")
+    if any(v < 0 for v in m.values()) or not np.isclose(sum(m.values()), 1.0):
+        raise ValueError(f"mix shares must be >= 0 and sum to 1; got {m}")
+    return m
+
+
+def survival_of(setup: AggSetup) -> F.Survival:
+    s = setup.survival
+    return s if isinstance(s, F.Survival) else F.survival_case(s)
+
+
+def window_years(setup: AggSetup) -> range:
+    return range(T0, setup.window_end + 1)
+
+
+def decision_years(setup: AggSetup) -> range:
+    return range(DECISION_YEARS.start, setup.horizon_end + 1)
+
+
+@lru_cache(maxsize=None)
+def _km_by_age(flat_km: float | None, n_ages: int) -> np.ndarray:
+    if flat_km is not None:
+        return np.full(n_ages, float(flat_km))
+    with warnings.catch_warnings():  # fleet_plan warns with the number of cars affected
+        warnings.simplefilter("ignore", V.MileageFloorWarning)
+        return np.asarray(V.annual_km(np.arange(n_ages)), dtype=float)
+
+
+def km_vector(setup: AggSetup, n_ages: int) -> np.ndarray:
+    """km in year y driven by a car aged a at the end of y (a = 0..n_ages-1): m(a + 1)."""
+    return _km_by_age(setup.flat_km, n_ages)
+
+
+def start_fleet(setup: AggSetup, survival: F.Survival | None = None) -> dict[str, np.ndarray]:
+    """End-2025 stock by type and age: the DLT snapshot split by start_shares."""
+    sv = survival_of(setup) if survival is None else survival
+    base = F.starting_fleet(sv)
+    return {k: base * sh for k, sh in setup.start_shares}
+
+
+def cohort_cost(setup: AggSetup, k: str, y: int) -> float:
+    """Windowed emissions per car of new type k sold in year y: M_k(y) (in the year built)
+    + sum_j S(j) m(j + 1) e_k(y + j; model year y), for y + j <= window_end."""
+    S = survival_of(setup).cumulative
+    n = min(len(S), setup.window_end - y + 1)
+    km = km_vector(setup, len(S))[:n]
+    e = np.array([g_per_km(setup, k, y + j, y) for j in range(n)], dtype=float)
+    return production(setup, k, y) + float((S[:n] * km * e).sum())
+
+
+def _mix_fn(setup: AggSetup, decisions: dict[int, dict]):
+    last = max(decisions)
+    after = AfterDecision(setup.after_decision)
+
+    def mix(y: int) -> dict:
+        if y in decisions:
+            return decisions[y]
+        if y > last:
+            return decisions[last] if after is AfterDecision.REPEAT_LAST else dict(setup.after_mix)
+        raise ValueError(f"no mix for {y}")
+
+    return mix
+
+
+def optimal_mix(setup: AggSetup, choices=TYPES, start=None) -> dict[int, dict]:
+    """Emissions-minimizing mix for each decision year (all sales to one type per year)."""
+    choices = tuple(choices)
+    dec = list(decision_years(setup))
+    sv = survival_of(setup)
+    start = start_fleet(setup, sv) if start is None else start
+    # Sales do not depend on the mix: simulate once with any mix.
+    sales = F.simulate(start, sv, window_years(setup), lambda y: {choices[0]: 1.0}, STOCK_TYPES).sales.sum(axis=1)
+    out = {}
+    repeat = AfterDecision(setup.after_decision) is AfterDecision.REPEAT_LAST
+    for y in dec:
+        later = [t for t in window_years(setup) if t > y] if (repeat and y == dec[-1]) else []
+        cost = {k: sales[y] * cohort_cost(setup, k, y) + sum(sales[t] * cohort_cost(setup, k, t) for t in later)
+                for k in choices}
+        best = min(cost, key=cost.get)
+        out[y] = {best: 1.0}
+    return out
 
 
 @dataclass(frozen=True)
 class FleetResult:
-    mix: pd.DataFrame  # cars of each type bought each year
-    emissions: pd.DataFrame  # g CO2e charged to each year's purchases, by type
+    mix: pd.DataFrame  # decision years x type: share of new sales
+    fleet: F.FleetStock  # stock by type and age, sales, retirements (window years)
+    production: pd.DataFrame  # year x type, g CO2e (new cars, counted in the year built)
+    driving: pd.DataFrame  # year x stock type, g CO2e
+    by_cohort: pd.DataFrame  # year, type, model_year, production, driving (g CO2e)
+
+    @property
+    def emissions(self) -> pd.DataFrame:
+        """Year x {production, driving, total}, g CO2e."""
+        p, d = self.production.sum(axis=1), self.driving.sum(axis=1)
+        return pd.DataFrame({"production": p, "driving": d, "total": p + d})
 
     @property
     def total(self) -> float:
-        return float(self.emissions.to_numpy().sum())
+        return float(self.production.to_numpy().sum() + self.driving.to_numpy().sum())
+
+    @property
+    def sales(self) -> pd.DataFrame:
+        return self.fleet.sales[list(TYPES)]
+
+    @property
+    def retirements(self) -> pd.DataFrame:
+        return self.fleet.retirements_table()
 
     @property
     def first_ev_year(self) -> int | None:
@@ -213,31 +368,79 @@ class FleetResult:
         return int(hit.index[0]) if len(hit) else None
 
 
-def fleet_plan(setup: AggSetup, retirements, choices=TYPES, links=None) -> FleetResult:
-    """Choose the replacement mix for a fixed fleet.
+def fleet_plan(setup: AggSetup, mix=None, choices=TYPES, start=None, links=None) -> FleetResult:
+    """Simulate the fixed fleet over the accounting window and add up its emissions.
 
-    retirements: number of cars retiring each year, as a dict {year: n} or a pandas
-    Series indexed by year (years within t0..T). Every retirement is replaced.
-    choices: allowed new-car types.
-    links: None (no links between years). Learning by doing is not implemented yet.
-
-    Each purchase is charged its full-life Lambda under option (b), or its truncated
-    Lambda under option (a), following setup.end_of_horizon.
+    mix: None -> optimal_mix over `choices`; a dict {type: share} used in every decision
+    year; or {year: {type: share}} for each decision year. After the last decision year
+    the setup's AfterDecision rule applies.
+    start: override the starting fleet {stock type: stock by age} (tests); default is
+    the DLT 2025 snapshot split by setup.start_shares.
     """
     if links is not None:
         raise NotImplementedError("Learning by doing is pending its parameters")
-    r = pd.Series(retirements, dtype=float).sort_index()
-    if (r < 0).any():
-        raise ValueError("retirements must be >= 0")
-    if r.index.min() < T0 or r.index.max() > setup.horizon_end:
-        raise ValueError(f"retirement years must lie in {T0}..{setup.horizon_end}")
-    truncate = EndOfHorizon(setup.end_of_horizon) is EndOfHorizon.SPREAD
+    sv = survival_of(setup)
+    start = start_fleet(setup, sv) if start is None else start
+    dec = list(decision_years(setup))
+    if mix is None:
+        decisions = optimal_mix(setup, choices, start)
+    elif all(isinstance(k, str) for k in mix):
+        decisions = {y: _check_mix(dict(mix)) for y in dec}
+    else:
+        if sorted(mix) != dec:
+            raise ValueError(f"mix must give every decision year {dec[0]}-{dec[-1]}")
+        decisions = {int(y): _check_mix(dict(m)) for y, m in mix.items()}
 
-    mix = pd.DataFrame(0.0, index=r.index.rename("year"), columns=list(TYPES))
-    em = mix.copy()
-    for t, n in r.items():
-        lam = {k: lifetime(setup, k, int(t), truncate).total for k in choices}
-        best = min(lam, key=lam.get)  # no links: separable by year
-        mix.loc[t, best] = n
-        em.loc[t, best] = n * lam[best]
-    return FleetResult(mix, em)
+    years = list(window_years(setup))
+    fs = F.simulate(start, sv, years, _mix_fn(setup, decisions), STOCK_TYPES)
+    A = sv.max_age + 1
+    ages = np.arange(A)
+    km = km_vector(setup, A)
+    floored = km <= 0
+    if floored.any():
+        cars = sum(fs.stock[k].loc[:, floored].to_numpy().sum(axis=1) for k in STOCK_TYPES)
+        if cars.max() > 0:
+            warnings.warn(
+                f"P57 mileage floored at 0 km from age {int(ages[floored][0])}: up to "
+                f"{cars.max():,.0f} registered cars ({cars.max() / fs.total_stock().iloc[0]:.1%} "
+                "of the fleet) drive 0 km in some year (linear curve extrapolated)",
+                V.MileageFloorWarning,
+                stacklevel=2,
+            )
+
+    prod = pd.DataFrame(0.0, index=fs.sales.index, columns=list(TYPES))
+    drive = pd.DataFrame(0.0, index=fs.sales.index, columns=list(STOCK_TYPES))
+    recs = []
+    for y in years:
+        for k in TYPES:
+            n = fs.sales.loc[y, k]
+            if n > 0:
+                m = n * production(setup, k, y)
+                prod.loc[y, k] = m
+                recs.append((y, k, y, m, 0.0))
+        for k in STOCK_TYPES:
+            st = fs.stock[k].loc[y].to_numpy()
+            live = st > 0
+            if not live.any():
+                continue
+            a = ages[live]
+            e = np.broadcast_to(np.asarray(g_per_km(setup, k, y, y - a), dtype=float), a.shape)
+            d = st[live] * km[live] * e
+            drive.loc[y, k] = d.sum()
+            recs += [(y, k, int(y - ai), 0.0, float(di)) for ai, di in zip(a, d)]
+    by_cohort = (
+        pd.DataFrame(recs, columns=["year", "type", "model_year", "production", "driving"])
+        .groupby(["year", "type", "model_year"], as_index=False).sum()
+    )
+    mix_df = pd.DataFrame(
+        [[decisions[y].get(k, 0.0) for k in TYPES] for y in dec],
+        index=pd.Index(dec, name="year"), columns=list(TYPES),
+    )
+    return FleetResult(mix_df, fs, prod, drive, by_cohort)
+
+
+def retirements_table(setup: AggSetup) -> pd.DataFrame:
+    """Retirements (= new sales) per year in the accounting window; mix-independent."""
+    sv = survival_of(setup)
+    fs = F.simulate(start_fleet(setup, sv), sv, window_years(setup), lambda y: {"gasoline": 1.0}, STOCK_TYPES)
+    return fs.retirements_table()

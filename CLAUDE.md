@@ -34,12 +34,23 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
       f(i) = min_x [ u(i, x) + f(i + x) ],  f(i) = 0 for i > N
 - Aggregate: lifetime emissions of a new car of type k bought in year t, Lambda_k(t), with
   model-year efficiency changes (P67); crossover = first t with Lambda_EV(t) < Lambda_HEV(t).
-  Fleet version: fixed fleet size, set number of retirements per year, choose replacement mix.
-  With nothing linking years it must reproduce the crossover; learning by doing links years.
+  Fleet version (calendar-year accounting, as in Milovanoff et al.'s fleet_lca_f.R): a fixed
+  fleet of N cars ages by a survival curve; new sales = retirements, split by the planner:
+      stock(y, a, k) = stock(y-1, a-1, k) * s(a)
+      Total = sum_{y=2026}^{W} [ sum_k sales(y, k) M_k(y)
+                                + sum_{a,k} stock(y, a, k) m(a + 1) e_k(y; model year y - a) ]
+  Survival: S(a) = 1 - 1 / (1 + exp(-beta (a - L))), rescaled so S(0) = 1, max age 60;
+  s(a) = S(a) / S(a-1). With nothing linking years it must reproduce the crossover (when
+  every car lives exactly L years); learning by doing links years.
 
 ## Data: never hardcode numbers
 
 - Every input comes from `data/register.csv` (exported Parameters tab), looked up by ID.
+- Fleet data: Thai DLT registration files in `data/raw/dlt/`, read by `thesis.dlt_data`
+  (years in the files are Buddhist Era; subtract 543). Private cars of up to 7 seats only:
+  rows "รย. 1" (match exactly; "รย. 10" etc. are other categories). Cumulative year-end
+  stock 1989-2025; age snapshots (31 Dec) 2020-2025, national sheet; new registrations
+  2021-2026 (consistency check only; 2026 is a partial year).
 - Grid paths come from `data/grid_paths.csv`: one row per country, scenario, and year, giving
   `ratio` relative to `base_year`. Multiply the anchor (`anchor_id`: P16 China, P19 Thailand)
   by the ratio. Do not parse the multi-value text cells in the register for grid paths.
@@ -61,6 +72,11 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   - New-car production (aggregate): P47 gasoline 7.2 t; P48 hybrid 7.2 t (ICCT assumption).
   - Scenario rows: P64 battery range; P66 service life 16 or 20 yr; P67 efficiency gain;
     P68 resale displacement factor D; P65 China path cases.
+  - Fleet (PROPOSED rows, not yet in the register; code falls back to
+    outputs/survival_fit.json from scripts/calibrate_survival.py, and to P66's 20 years
+    for the short-life L): P71 survival L (fitted 29.09 yr), P72 survival beta (0.3433/yr),
+    P73 short-life L = 20 (sensitivity), P74 fleet size N = 12,522,390 (code reads N from
+    the DLT file directly).
   - Threshold parameters: P69 alpha, 0 to 1 step 0.05; P70 delta_other, -2 to +2 t CO2e
     step 0.1. Swept and reported as threshold maps, not point results. (P29 and P30,
     the older alpha and delta_other rows, were deleted from the register.)
@@ -100,9 +116,9 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   "no payback (needs 16.7 years; car retires in 10)".
 - Aggregate model: new cars are gasoline = P62 eco car + P47, hybrid = P25 Honda City + P48,
   EV = Dolphin (China- or Thai-built). Lambda_k(t) is full-life (L years, P57 mileage by the
-  new car's age); the option (a) truncated version is a switch. The fleet model takes
-  retirements per year as an input (no register source yet); with no links it is solved
-  year by year and reproduces the crossover. Learning by doing is pending its parameters.
+  new car's age); the option (a) truncated version is a switch. Lambda and the crossover
+  are per-car diagnostics; the fleet model uses calendar-year accounting (below).
+  Learning by doing is pending its parameters.
 - Report results under all three P58 gap cases whenever they depend on hybrid or eco-car
   fuel economy (any result where the hybrid is an option or the keep baseline is a new
   ECO Sticker car), and label which gap case each result uses.
@@ -123,6 +139,40 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   barely changes with age.
 - P19 is treated as the 2025 Thai grid (Thai path ratios are relative to 2025).
 
+## Fleet model decisions (Luke, 2026-11-15)
+
+- Fixed fleet size: N = 12,522,390 (end-2025 DLT รย.1 registered stock) in every year. No
+  fleet growth. New sales each year = retirements.
+- Survival: logistic S(a) above, max age 60. a = completed years at year end (DLT snapshot
+  convention); S(a) = share of a cohort sold in y still registered at the end of y + a.
+- Calibration (scripts/calibrate_survival.py, thesis.fleet.rebuild/fit_survival): rebuild
+  the single-age stock year by year from 1989. 1989: steady state (1989 total spread over
+  ages in proportion to S(a)). Each later year: age cohorts by s(a); new cars = registered
+  total - survivors; if survivors exceed the total (2004, fleet -8.7%), new cars = 0 and
+  survivors are scaled down to the total. 2020-2025 use the snapshot totals (2024 snapshot
+  is 120,591 below the cumulative file). Fit L and beta by least squares on the 14 age-band
+  shares (unspecified excluded) of all six snapshots 2020-2025. Result: L = 29.09,
+  beta = 0.3433; RMSE 0.44 pp, max error 1.9 pp (>20 band, 2025); rebuilt 2025 mean age
+  11.0; S(20) = 0.96, S(25) = 0.80, S(30) = 0.42. Sensitivity: L = 20 with fitted beta
+  (fits the snapshots poorly: RMSE 2.6 pp; retires ~5% of the fleet a year vs ~1-1.3%
+  observed removals).
+- Starting fleet (end 2025): the 2025 snapshot by age; the 11-15, 16-20 and >20 bands are
+  split into single ages by the rebuilt 2025 distribution. Composition: all fleet-average
+  gasoline (P60) by default; hybrid and EV shares are options (fleet-by-fuel data pending).
+  Existing cars: production not counted (built before the window); no P67 gain; P60 gets
+  the P58 gap only with the sensitivity flag; existing hybrids = P25 + gap.
+- Each cohort keeps its type and model-year efficiency (P67, model year = y - a).
+- Calendar-year accounting (aggregate model only): production counted in the year built;
+  driving = end-of-year stock x m(a + 1) x g/km of type k (grid of year y for EVs; P58 gap
+  rules). This REPLACES end-of-horizon options (a)/(b) in the aggregate model; the
+  individual model keeps (a)/(b).
+- Decision years 2026-2037. After 2037, new sales repeat the 2037 mix (AfterDecision
+  REPEAT_LAST, default) or follow a fixed mix (visible option). Accounting window
+  2026-2050 by default; sensitivities ending 2045 and 2055. Grids frozen after 2037.
+- Optimal mix: survival is the same for every type, so sales do not depend on the mix and
+  each decision year's sales go to the type with the lowest windowed per-car cohort cost
+  (the 2037 cost includes the later cohorts that repeat it).
+
 ## Limitations (to state in the thesis)
 
 - No battery or efficiency degradation: ICCT (2025, p. 4) and Ren et al. (2023) find
@@ -132,6 +182,20 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 - After 2037, both the Thai and Chinese grids are held flat at their 2037 levels (through
   T + L - 1 under option b). Conservative against the EV: further decarbonization after
   2037 is ignored, for use-phase charging and for production.
+- Fleet survival is calibrated on REGISTERED cars, not cars on the road: DLT registrations
+  lapse late or never for scrapped cars, so L = 29 is likely an upper bound on true
+  service life (hence the L = 20 sensitivity).
+- The logistic misses small early losses: the direct cohort check gives annual survival
+  about 0.995 at ages 1-10 (about 0.5%/yr lost, with a dip near 0.988 at age 4), while the
+  fitted logistic gives 0.9996-1.0000 there.
+- The 2004 drop in the registered fleet (-8.7%, probably a records cleanup) is absorbed by
+  scaling survivors down proportionally in that year.
+- The 1989 starting age structure is assumed to be in steady state.
+- P57 mileage reaches 0 km at age 30 (linear extrapolation, floored): with L = 29 about 8-9%
+  of registered cars are 30+ in some window year and are counted as driving 0 km.
+- Calendar-year accounting truncates the driving of late cohorts at the window end while
+  their production is counted in full in the year built, which tilts late choices against
+  the EV (hence the 2045/2055 window sensitivities).
 
 ## Boundary decisions (do not change without asking Luke)
 
@@ -148,7 +212,8 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 
 ## Open decisions (build switches; do not pick silently)
 
-- End-of-horizon treatment: (a) or (b), both built (see Modeling decisions); (a) default.
+- End-of-horizon treatment (individual model only; the aggregate model now uses
+  calendar-year accounting): (a) or (b), both built (see Modeling decisions); (a) default.
   Pending Professor Stock. Thai grid paths stop at 2037; beyond that, default is holding
   2037 flat (visible option).
 - Dolphin high consumption case: P06 highway (24.1) is the candidate; cold case P05 is
@@ -165,7 +230,16 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   = about 101,350 km. (The older figure of about 109,000 km used tailpipe-only P23; superseded.)
 - Honda City, today's grid, face value: no payback ever.
 - A flat grid path and flat mileage must reproduce the constant-grid answers exactly.
-- The fleet model with no links between years must reproduce the single-car crossover year.
+- The fleet model with no links between years must reproduce the single-car crossover year
+  (with every car living exactly L years and a window covering every whole life).
+- DLT: 2025 รย.1 total = 12,522,390; 2025 "<1 year" = 500,764; 2025 new registrations =
+  506,439, within about 1.2% of the "<1 year" count.
+- Survival: S(0) = 1; S non-increasing; every s(a) in [0, 1]. Calibration recovers known
+  L and beta from synthetic data generated with them.
+- Fleet: size = N every year; new sales = retirements; a fleet in its steady-state age
+  distribution reproduces itself after one year.
+- If every car lives exactly L years and the window covers every whole life, calendar-year
+  accounting equals the sum of per-car lifetime emissions.
 - Campbell and Geyer (2026) US check: retiring an average SUV at year 2 gives about a 3-year
   carbon payback; retiring a class-leading hybrid is near zero benefit above about
   400 kg CO2/MWh grid intensity (loose check; their inputs differ).
@@ -173,19 +247,24 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 ## Project layout
 
     data/register.csv, data/sources.csv, data/grid_paths.csv
+    data/raw/dlt/             DLT registration files (stock, age snapshots, new cars)
+    src/thesis/dlt_data.py    load DLT รย.1 stock, age bands, new registrations
+    src/thesis/fleet.py       survival curve, age rebuild and calibration, fleet stock model
     src/thesis/params.py      load register, look up by ID
     src/thesis/grids.py       grid intensity by country, scenario, year
     src/thesis/vehicles.py    per-km and production emissions by car
     src/thesis/individual.py  payback; dynamic program for replacement timing
-    src/thesis/aggregate.py   Lambda_k(t), crossover year, fleet model
+    src/thesis/aggregate.py   Lambda_k(t), crossover year, calendar-year fleet accounting
     src/thesis/costs.py       economics layer (later)
     tests/                    pytest, values above
     scripts/                  one script per thesis figure or table
+                              (calibrate_survival.py first: writes outputs/survival_fit.json)
+    outputs/                  generated tables (gitignored)
     app/                      Streamlit interface (later; calls src functions only)
     docs/                     proposal, ChatGPT handoff
 
 Commands: `uv run pytest` to test; `uv run python scripts/<name>.py` for figures.
-Build order: params -> grids -> vehicles -> individual -> aggregate -> costs -> app.
+Build order: params -> grids -> vehicles -> individual -> dlt_data -> fleet -> aggregate -> costs -> app.
 Keep model code free of plotting and UI code so the Streamlit app can reuse it.
 
 ## Reference reading behind the design
