@@ -72,7 +72,8 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
     on-road); P76 upstream 0.3672 kg/L; P77 Thai diesel car fuel use 8.08 L/100 km
     (about 236 g/km well-to-wheel).
   - Incumbents: P25 Honda City e:HEV 27.8 km/L; P60 fleet average 7.86 L/100 km;
-    P61 older car 10 km/L; P62 new eco car 23.3 km/L. P58 real-world gap cases.
+    P61 older car 10 km/L; P62 new eco car 23.3 km/L; P77 diesel 8.08 L/100 km.
+    P58 real-world gap cases.
   - Driving: P57 mileage by age m(a) = 20,991.61 - 685.22a km/yr; P27 flat cases (sensitivity).
   - New-car production (aggregate): P47 gasoline 7.2 t; P48 hybrid 7.2 t (ICCT assumption).
   - Scenario rows: P64 battery range; P66 service life 16 or 20 yr; P67 efficiency gain;
@@ -118,7 +119,7 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   payback within remaining life", keeping the raw figure as a secondary output, e.g.
   "no payback (needs 16.7 years; car retires in 10)".
 - Aggregate model: new cars are gasoline = P62 eco car + P47, hybrid = P25 Honda City + P48,
-  EV = Dolphin (China- or Thai-built). Lambda_k(t) is full-life (L years, P57 mileage by the
+  EV = Dolphin (China- or Thai-built), diesel = P77 + P47 (placeholder; see Limitations). Lambda_k(t) is full-life (L years, P57 mileage by the
   new car's age); the option (a) truncated version is a switch. Lambda and the crossover
   are per-car diagnostics; the fleet model uses calendar-year accounting (below).
   Learning by doing is pending its parameters.
@@ -160,10 +161,23 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   (fits the snapshots poorly: RMSE 2.6 pp; retires ~5% of the fleet a year vs ~1-1.3%
   observed removals).
 - Starting fleet (end 2025): the 2025 snapshot by age; the 11-15, 16-20 and >20 bands are
-  split into single ages by the rebuilt 2025 distribution. Composition: all fleet-average
-  gasoline (P60) by default; hybrid and EV shares are options (fleet-by-fuel data pending).
-  Existing cars: production not counted (built before the window); no P67 gain; P60 gets
-  the P58 gap only with the sensitivity flag; existing hybrids = P25 + gap.
+  split into single ages by the rebuilt 2025 distribution.
+- Starting fleet by fuel (default; `fleet.starting_fleet_by_type`): totals by type from
+  fuel_stock_2025 (รย.1), fuel columns mapped by `dlt_data.FUEL_MAP` (gasoline = เบนซิน
+  plus gas/blend columns; diesel = ดีเซล, blends and diesel hybrids; hybrid = เบนซิน-ไฟฟ้า;
+  ev = ไฟฟ้า; phev = plug-ins; unspecified spread in proportion). Ages 0-4 (registered
+  2021-2025) are split by that year's fuel_newreg mix; each type's remaining cars go to
+  ages 5+ in proportion to each age's car count (same mix at every older age). End 2025:
+  gasoline 7.73 M, diesel 3.86 M, hybrid 0.58 M, EV 0.27 M, plug-in 0.08 M. Uniform
+  start_shares remain an option (e.g. all P60, the earlier default).
+- Existing cars: production not counted (built before the window); no P67 gain.
+  existing_gasoline = P60 and existing_diesel = P77 (basis unclear: P58 gap only with
+  fleet_gap_sensitivity); existing_hybrid = P25 + gap; existing_ev = Dolphin;
+  existing_phev = P25 + gap (placeholder, not a new-car choice).
+- Diesel (Luke, 2026-11-15): incumbent and new-car type. Well-to-wheel = (P75 + P76) x P77,
+  about 236 g/km; same tag-based gap rule as other cars (P77 is tagged "unclear", like
+  P60, per its register note). The individual model knows "diesel" so a diesel
+  incumbent's keep baseline works; its DP default choices are unchanged.
 - Each cohort keeps its type and model-year efficiency (P67, model year = y - a).
 - Calendar-year accounting (aggregate model only): production counted in the year built;
   driving = end-of-year stock x m(a + 1) x g/km of type k (grid of year y for EVs; P58 gap
@@ -172,9 +186,14 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 - Decision years 2026-2037. After 2037, new sales repeat the 2037 mix (AfterDecision
   REPEAT_LAST, default) or follow a fixed mix (visible option). Accounting window
   2026-2050 by default; sensitivities ending 2045 and 2055. Grids frozen after 2037.
-- Optimal mix: survival is the same for every type, so sales do not depend on the mix and
-  each decision year's sales go to the type with the lowest windowed per-car cohort cost
-  (the 2037 cost includes the later cohorts that repeat it).
+- Planner's solution (`aggregate.optimal_mix`, used by `fleet_plan` with mix=None): without
+  learning by doing the problem is separable by year. Survival is the same for every type,
+  so sales do not depend on the mix, and each decision year's sales go to the type with
+  the lowest emissions over the rest of the window: production in the year built plus
+  survival-weighted driving in each window year (`cohort_cost`). It never uses the
+  per-car Lambda. The 2037 cost includes the later cohorts that repeat its mix. Choices:
+  gasoline, hybrid, EV, diesel. Tests: never worse than all-gasoline/hybrid/EV/diesel;
+  matches Lambda with a flat grid, no gap and whole-life window.
 
 ## Limitations (to state in the thesis)
 
@@ -268,8 +287,18 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
     src/thesis/aggregate.py   Lambda_k(t), crossover year, calendar-year fleet accounting
     src/thesis/costs.py       economics layer (later)
     tests/                    pytest, values above
-    scripts/                  one script per thesis figure or table
-                              (calibrate_survival.py refits L and beta and compares with P71/P72)
+    scripts/                  one script per thesis figure or table; each saves a PNG and
+                              CSV to outputs/ and prints its key numbers
+      calibrate_survival.py   refits L and beta, compares with P71/P72
+      fleet_retirements.py    retirements per year, fitted and L = 20 survival
+      crossover_by_grid.py    per-car crossover (EV vs hybrid, EV vs diesel), every Thai
+                              grid x gap case, alpha 0/0.5/1
+      planner_mix.py          planner's mix by year and fleet emissions vs keeping the
+                              2025 registration mix (plug-ins counted as hybrids)
+      threshold_maps.py       alpha x delta_other maps, Thai-built minus China-built
+      individual_by_age.py    individual DP across incumbent ages 0..L-1, options (a)/(b)
+      sensitivities.py        L = 20 survival, windows 2045/2050/2055, vehicle life 16/20
+      _figs.py                shared style (fixed color per car type)
     outputs/                  generated tables (gitignored)
     app/                      Streamlit interface (later; calls src functions only)
     docs/                     proposal, ChatGPT handoff
