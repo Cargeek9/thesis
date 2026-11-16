@@ -4,9 +4,6 @@ Fixed fleet N = end-2025 รย.1 stock; starting ages from the 2025 DLT snapsho
 bands split by the rebuilt 2025 distribution). Retirements do not depend on the new-car
 mix (survival is the same for every type). Fitted survival and the L = 20 short-life case.
 
-Needs outputs/survival_fit.json (scripts/calibrate_survival.py) until the survival rows
-are in the register.
-
 Run: uv run python scripts/fleet_retirements.py
 """
 

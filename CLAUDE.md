@@ -46,6 +46,8 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 ## Data: never hardcode numbers
 
 - Every input comes from `data/register.csv` (exported Parameters tab), looked up by ID.
+- Claude Code never edits data/register.csv; it proposes rows and Luke adds them to the
+  Google Sheet and re-exports.
 - Fleet data: Thai DLT registration files in `data/raw/dlt/`, read by `thesis.dlt_data`
   (years in the files are Buddhist Era; subtract 543). Private cars of up to 7 seats only:
   rows "รย. 1" (match exactly; "รย. 10" etc. are other categories). Cumulative year-end
@@ -75,11 +77,9 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   - New-car production (aggregate): P47 gasoline 7.2 t; P48 hybrid 7.2 t (ICCT assumption).
   - Scenario rows: P64 battery range; P66 service life 16 or 20 yr; P67 efficiency gain;
     P68 resale displacement factor D; P65 China path cases.
-  - Fleet (PROPOSED rows, not yet in the register; code falls back to
-    outputs/survival_fit.json from scripts/calibrate_survival.py, and to P66's 20 years
-    for the short-life L): P71 survival L (fitted 29.09 yr), P72 survival beta (0.3433/yr),
-    P73 short-life L = 20 (sensitivity), P74 fleet size N = 12,522,390 (code reads N from
-    the DLT file directly).
+  - Fleet: P71 survival L_s 29.09 yr and P72 beta 0.3433/yr (fitted; tests/test_fleet.py
+    reruns the calibration and checks them to 0.5 yr and 0.01); P73 short-life L_s = 20
+    (sensitivity, with P72 beta); P74 fleet size N = 12,522,390 (checked against DLT).
   - Threshold parameters: P69 alpha, 0 to 1 step 0.05; P70 delta_other, -2 to +2 t CO2e
     step 0.1. Swept and reported as threshold maps, not point results. (P29 and P30,
     the older alpha and delta_other rows, were deleted from the register.)
@@ -263,7 +263,7 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
     src/thesis/costs.py       economics layer (later)
     tests/                    pytest, values above
     scripts/                  one script per thesis figure or table
-                              (calibrate_survival.py first: writes outputs/survival_fit.json)
+                              (calibrate_survival.py refits L and beta and compares with P71/P72)
     outputs/                  generated tables (gitignored)
     app/                      Streamlit interface (later; calls src functions only)
     docs/                     proposal, ChatGPT handoff

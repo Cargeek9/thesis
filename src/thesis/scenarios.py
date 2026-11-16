@@ -155,14 +155,14 @@ NEW_CAR_PRODUCTION = {"gasoline": "P47", "hybrid": "P48"}
 # Fleet model (aggregate): survival and calendar-year accounting (Luke, 2026-11-15)
 # ---------------------------------------------------------------------------
 
-# Logistic survival cases: key -> (planned register ID, fallback until that row exists).
-# "fit" = outputs/survival_fit.json from scripts/calibrate_survival.py (DLT age snapshots).
-# The short-life case uses L = 20 (same as P66 long service life) with the fitted beta.
-# IDs P71-P73 are PROPOSED rows; until Luke adds them the fallbacks apply.
+# Logistic survival cases: register IDs of L and beta. P71/P72 are fitted by
+# scripts/calibrate_survival.py (DLT age snapshots); P73 is the L = 20 short-life
+# sensitivity, used with the fitted beta (P72).
 SURVIVAL_CASES = {
-    "fitted": {"L": ("P71", "fit"), "beta": ("P72", "fit")},
-    "short_life": {"L": ("P73", SERVICE_LIFE["long"]), "beta": ("P72", "fit")},
+    "fitted": {"L": "P71", "beta": "P72"},
+    "short_life": {"L": "P73", "beta": "P72"},
 }
+FLEET_SIZE_ID = "P74"  # N, end-2025 รย.1 stock, fixed in every year
 DEFAULT_SURVIVAL = "fitted"
 
 # Decision years: the planner chooses the new-car mix each year 2026-2037 (= T0..T_END).

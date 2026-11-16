@@ -134,3 +134,29 @@ def test_bad_mix_rejected(sv):
         F.simulate({"old": sv.steady_state(10)}, sv, [2026], lambda y: {"a": 0.5}, TYPES)
     with pytest.raises(ValueError):
         F.simulate({"old": sv.steady_state(10)}, sv, [2026], lambda y: {"zzz": 1.0}, TYPES)
+
+
+# --- Register and code agree -------------------------------------------------------
+
+
+def test_calibration_matches_register():
+    """Rerun the survival calibration on the DLT data; it must agree with P71 and P72."""
+    from thesis import params as P
+    from thesis.scenarios import SURVIVAL_CASES
+
+    fit = F.fit_survival(D.stock_for_rebuild(), F.observed_band_shares())
+    reg = SURVIVAL_CASES["fitted"]
+    assert fit.L == pytest.approx(P.get(reg["L"]), abs=0.5)
+    assert fit.beta == pytest.approx(P.get(reg["beta"]), abs=0.01)
+
+
+def test_survival_cases_read_register():
+    from thesis import params as P
+
+    s = F.survival_case("short_life")
+    assert s.cumulative == pytest.approx(F.logistic_S(P.get("P73"), P.get("P72")))
+    assert P.get("P73") == 20
+
+
+def test_fleet_size_register_matches_dlt():
+    assert F.fleet_size() == D.stock_by_year().loc[2025] == D.total_by_snapshot().loc[2025]

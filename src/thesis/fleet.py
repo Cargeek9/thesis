@@ -26,8 +26,6 @@ Fleet stock model
 
 from __future__ import annotations
 
-import json
-import warnings
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -36,11 +34,10 @@ import numpy as np
 import pandas as pd
 
 from thesis import dlt_data, params
-from thesis.scenarios import SURVIVAL_CASES, T0
+from thesis.scenarios import FLEET_SIZE_ID, SURVIVAL_CASES, T0
 
 MAX_AGE = 60
 OUTPUTS_DIR = Path(__file__).resolve().parents[2] / "outputs"
-FIT_PATH = OUTPUTS_DIR / "survival_fit.json"
 BASE_YEAR = T0 - 1  # 2025: the starting-fleet snapshot
 
 
@@ -107,55 +104,15 @@ def fixed_life(L: int, max_age: int = MAX_AGE) -> Survival:
 
 
 # ---------------------------------------------------------------------------
-# Survival parameters: register (when added) or the calibration output
+# Survival parameters (register)
 # ---------------------------------------------------------------------------
-
-
-def _from_register(pid: str | None):
-    if pid is None:
-        return None
-    try:
-        return params.get(pid)
-    except params.ParameterError:
-        return None
-
-
-@lru_cache(maxsize=None)
-def fitted_parameters(path: str | Path = FIT_PATH) -> dict[str, float]:
-    """Fitted (L, beta) from outputs/survival_fit.json (scripts/calibrate_survival.py)."""
-    p = Path(path)
-    if not p.exists():
-        raise FileNotFoundError(
-            f"{p} not found: run `uv run python scripts/calibrate_survival.py`, "
-            "or add the survival rows to the register"
-        )
-    d = json.loads(p.read_text())
-    return {"L": float(d["L"]), "beta": float(d["beta"])}
 
 
 @lru_cache(maxsize=None)
 def survival_case(case: str = "fitted") -> Survival:
-    """Survival curve for a named case in scenarios.SURVIVAL_CASES.
-
-    Each value is read from its register ID when that row exists; until then it falls back
-    to the calibration output (with a warning), so no number is hardcoded here.
-    """
+    """Logistic survival curve for a named case in scenarios.SURVIVAL_CASES (register IDs)."""
     spec = SURVIVAL_CASES[case]
-    vals = {}
-    for key in ("L", "beta"):
-        pid, fallback = spec[key]
-        v = _from_register(pid)
-        if v is None:
-            if fallback == "fit":
-                warnings.warn(
-                    f"Survival {key} ({pid}) not in register yet; using outputs/survival_fit.json",
-                    stacklevel=2,
-                )
-                v = fitted_parameters()[key]
-            else:
-                v = float(fallback)  # scenario value cited in scenarios.SURVIVAL_CASES
-        vals[key] = v
-    return logistic(vals["L"], vals["beta"])
+    return logistic(params.get(spec["L"]), params.get(spec["beta"]))
 
 
 # ---------------------------------------------------------------------------
@@ -263,8 +220,10 @@ def fit_survival(
 
 
 def fleet_size() -> int:
-    """N: end-2025 รย.1 registered stock (fixed in every model year)."""
-    return int(dlt_data.stock_by_year().loc[BASE_YEAR])
+    """N (P74): end-2025 รย.1 registered stock, fixed in every model year.
+
+    tests/test_fleet.py checks it equals the DLT 2025 stock and snapshot total."""
+    return int(params.get(FLEET_SIZE_ID))
 
 
 def starting_fleet(survival: Survival, year: int = BASE_YEAR) -> np.ndarray:

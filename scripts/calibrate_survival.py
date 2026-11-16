@@ -27,7 +27,8 @@ import pandas as pd
 
 from thesis import dlt_data as D
 from thesis import fleet as F
-from thesis.scenarios import SERVICE_LIFE
+from thesis import params as P
+from thesis.scenarios import SURVIVAL_CASES
 
 OUT = F.OUTPUTS_DIR
 
@@ -74,6 +75,11 @@ def main() -> None:
     print(f"  beta = {fit.beta:.4f} per year")
     print(f"  RMSE = {fit.rmse * 100:.2f} percentage points; converged = {fit.success}; "
           f"max |dL| over {len(starts)} other starting points = {spread_L:.1e}")
+    reg = SURVIVAL_CASES["fitted"]
+    L_reg, b_reg = P.get(reg["L"]), P.get(reg["beta"])
+    print(f"  Register: {reg['L']} L = {L_reg}, {reg['beta']} beta = {b_reg} "
+          f"(differences {fit.L - L_reg:+.3f} yr, {fit.beta - b_reg:+.4f}); "
+          f"P74 N = {F.fleet_size():,}")
 
     S = sv.cumulative
     print("\nCumulative survival S(a):  " + "  ".join(f"{a}: {S[a]:.3f}" for a in (5, 10, 15, 20, 25, 30, 35, 40)))
@@ -141,7 +147,7 @@ def main() -> None:
         f"{y}: {rb.new[y]:,.0f} vs {D.new_registrations(y):,}" for y in rem.index if y in rb.new.index))
 
     # --- Sensitivity: L = 20 --------------------------------------------------------------
-    L_short = SERVICE_LIFE["long"]
+    L_short = P.get(SURVIVAL_CASES["short_life"]["L"])  # P73
     sv_s = F.logistic(L_short, fit.beta)
     pred_s = F.predicted_band_shares(stock, L_short, fit.beta, years)
     err_s = 100 * (pred_s - observed)
