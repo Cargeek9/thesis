@@ -165,9 +165,10 @@ SURVIVAL_CASES = {
 FLEET_SIZE_ID = "P74"  # N, end-2025 รย.1 stock, fixed in every year
 DEFAULT_SURVIVAL = "fitted"
 
-# P81: "Decisions 2026-2037; accounting to 2080 (default); reporting total 2026-2050".
-# The planner chooses the new-car mix each year 2026-2037 (= T0..T_END) and its choices are
-# made on the long accounting window (to 2080). From the same simulation the 2026-2050
+# P81: "Decisions 2026-2037 reported; every later cohort chosen separately; accounting to
+# 2080 (default); reporting total 2026-2050". The planner chooses each cohort's new-car
+# type separately on the long accounting window (to 2080); 2026-2037 (= T0..T_END) are the
+# headline decision years. From the same simulation the 2026-2050
 # total is reported as the policy-relevant total. P81 note: 2050 and 2055 window ends are
 # sensitivities that show the truncation effect.
 DECISION_YEARS = range(T0, T_END + 1)
@@ -176,11 +177,13 @@ DECISION_YEARS = range(T0, T_END + 1)
 class AfterDecision(str, Enum):
     """New-car mix after the last decision year (2037)."""
 
-    REPEAT_LAST = "repeat_last"  # default: every later year repeats the 2037 mix
+    # Default (P81, Luke 11/16/2026): each later cohort is chosen separately by the same
+    # separable rule as 2026-2037. (The earlier rule, repeating the 2037 mix, is removed.)
+    OPTIMIZE = "optimize"
     FIXED = "fixed"  # a given mix (AggSetup.after_mix) every later year
 
 
-DEFAULT_AFTER_DECISION = AfterDecision.REPEAT_LAST
+DEFAULT_AFTER_DECISION = AfterDecision.OPTIMIZE
 
 # Accounting window ends (calendar-year accounting from T0), P81. Grids frozen after 2037.
 WINDOW_END = {"default": 2080, "2050": 2050, "2055": 2055}

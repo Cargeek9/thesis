@@ -175,9 +175,18 @@ def test_optimal_mix_beats_alternatives(fleet_setup):
 
 
 def test_after_decision_rules(fleet_setup):
-    mix = {y: {"hybrid": 1.0} for y in range(T0, T_END)} | {T_END: {"ev": 1.0}}
-    rep = A.fleet_plan(fleet_setup, mix=mix)
-    assert (rep.sales.loc[T_END + 1:, "ev"] > 0).all() and rep.sales.loc[T_END + 1:, "hybrid"].sum() == 0
+    # Default (P81, 11/16/2026): no repeat of the 2037 mix; each later cohort is the
+    # planner's separable choice, whatever was set for 2026-2037.
+    assert fleet_setup.after_decision is AfterDecision.OPTIMIZE
+    mix = {y: {"gasoline": 1.0} for y in range(T0, T_END + 1)}
+    opt = A.fleet_plan(fleet_setup, mix=mix)
+    for y in (2038, 2050, 2080):
+        best = A.best_type(fleet_setup, y)
+        assert opt.mix_all.loc[y, best] == 1.0
+    assert opt.mix_all.loc[T_END, "gasoline"] == 1.0
+    # a constant mix applies in every window year (e.g. the 2025-mix baseline)
+    const = A.fleet_plan(fleet_setup, mix={"ev": 0.5, "hybrid": 0.5})
+    assert (const.mix_all["ev"] == 0.5).all()
     fixed = replace(fleet_setup, after_decision=AfterDecision.FIXED, after_mix=(("gasoline", 1.0),))
     fx = A.fleet_plan(fixed, mix=mix)
     assert fx.sales.loc[T_END + 1:, ["ev", "hybrid"]].to_numpy().sum() == 0
@@ -350,13 +359,25 @@ def test_fixed_life_sensitivities_16_and_20():
 
 @pytest.mark.parametrize("thai", ["main", "base", "vre_plus", "vre_plus_bess"])
 @pytest.mark.parametrize("alpha", [0.0, 0.5, 1.0])
-def test_planner_first_ev_year_equals_survival_crossover(thai, alpha):
-    # Long window (P81, 2080) and no gap: the planner's switch to EVs is the per-car
-    # survival-weighted crossover.
-    s = A.AggSetup(alpha=alpha, thai_scenario=thai, gap_case="face_value")
+@pytest.mark.parametrize("gap", ["face_value", "wltp_era", "nedc_analogue"])
+def test_planner_first_ev_year_equals_survival_crossover(thai, alpha, gap):
+    # Long window (P81, 2080), every cohort chosen separately: the planner's switch to EVs
+    # is the per-car survival-weighted crossover in every case, with no exceptions.
+    s = A.AggSetup(alpha=alpha, thai_scenario=thai, gap_case=gap)
     assert s.window_end == WINDOW_END["default"] and s.per_car_basis == "survival"
     res = A.fleet_plan(s, choices=("ev", "hybrid"))
     assert res.first_ev_year == A.crossover(s).year
+    tab = A.lifetime_table(s)
+    for t in range(T0, T_END + 1):  # and every headline year matches Lambda
+        assert res.mix.loc[t, "ev" if tab.loc[t, "ev"] < tab.loc[t, "hybrid"] else "hybrid"] == 1.0
+
+
+def test_base_grid_20pct_gap_planner_switches_in_2037():
+    # The case that used to differ under the repeat-2037 rule.
+    s = A.AggSetup(alpha=0.5, thai_scenario="base", gap_case="wltp_era")
+    res = A.fleet_plan(s, choices=("ev", "hybrid"))
+    assert A.crossover(s).year == 2037
+    assert res.first_ev_year == 2037
 
 
 def test_long_window_cohort_cost_equals_lambda():

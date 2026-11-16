@@ -30,7 +30,8 @@ Fleet model: calendar-year accounting (as in Milovanoff et al.'s fleet_lca_f.R)
 
     production counted in the year built; driving by end-of-year stock (P57: a car aged a
     at the end of y is in its (a+1)-th year and drives m(a + 1) = V.annual_km(a)).
-    Decision years 2026-2037; after 2037 new sales repeat the 2037 mix (or a fixed mix).
+    Every cohort in the window is chosen separately (P81, 11/16/2026); 2026-2037 are the
+    headline decision years. (Option: a fixed mix after 2037.)
     Window W = 2080 by default (P81); the planner's choices are made on it. From the same
     simulation the 2026-2050 total is reported as the policy-relevant total
     (FleetResult.reporting_total; totals() labels both). Window ends 2050 and 2055 are
@@ -49,11 +50,10 @@ Fleet model: calendar-year accounting (as in Milovanoff et al.'s fleet_lca_f.R)
 
     Optimal mix: survival is the same for every type, so retirements and sales do not
     depend on the mix, and total emissions are linear in each year's shares with no links
-    between years. Each decision year's sales go to the type with the lowest windowed
-    per-car cohort cost (production + survival-weighted driving inside the window); the
-    2037 cost also covers the later cohorts that repeat its mix. With every car living
-    exactly L years and a window covering every whole life, the cohort cost equals
-    Lambda, so the fleet reproduces the single-car crossover. Learning by doing (links
+    between years. Every cohort's sales go to the type with the lowest windowed per-car
+    cohort cost (production + survival-weighted driving inside the window). With the 2080
+    window (P57 is 0 km from age 30) the cohort cost of every cohort to 2050 equals the
+    survival-weighted Lambda, so the planner's first EV year is the per-car crossover. Learning by doing (links
     between years) is pending its parameters.
 
 All emissions in grams CO2e.
@@ -352,22 +352,29 @@ def cohort_cost(setup: AggSetup, k: str, y: int) -> float:
     return production(setup, k, y) + _survival_weighted_use(setup, k, y, n)[0]
 
 
-def _mix_fn(setup: AggSetup, decisions: dict[int, dict]):
-    last = max(decisions)
+def _mix_fn(setup: AggSetup, decisions: dict[int, dict], choices=TYPES):
+    """Mix by year: `decisions` where given; other years follow setup.after_decision
+    (OPTIMIZE: the planner's separable choice for that cohort; FIXED: after_mix)."""
     after = AfterDecision(setup.after_decision)
 
     def mix(y: int) -> dict:
         if y in decisions:
             return decisions[y]
-        if y > last:
-            return decisions[last] if after is AfterDecision.REPEAT_LAST else dict(setup.after_mix)
-        raise ValueError(f"no mix for {y}")
+        if after is AfterDecision.FIXED and y > max(decision_years(setup)):
+            return dict(setup.after_mix)
+        return {best_type(setup, y, choices): 1.0}
 
     return mix
 
 
+def best_type(setup: AggSetup, y: int, choices=TYPES) -> str:
+    """Type with the lowest windowed cohort cost for new cars sold in year y."""
+    cost = {k: cohort_cost(setup, k, y) for k in choices}
+    return min(cost, key=cost.get)
+
+
 def optimal_mix(setup: AggSetup, choices=TYPES, start=None) -> dict[int, dict]:
-    """Emissions-minimizing mix for each decision year (all sales to one type per year).
+    """Emissions-minimizing mix for every cohort (all sales to one type per year).
 
     THE PLANNER'S SOLUTION. Without learning by doing nothing links years, and survival is
     the same for every type, so each year's sales are fixed by retirements and the
@@ -376,35 +383,32 @@ def optimal_mix(setup: AggSetup, choices=TYPES, start=None) -> dict[int, dict]:
     the type with the lowest emissions over the rest of the accounting window, i.e.
     cohort_cost = production in the year built + driving in each window year the cohort
     survives, weighted by survival S(j). This uses calendar-year accounting and the
-    survival curve, NOT the per-car full-life Lambda (lifetime()). Exception: under
-    AfterDecision.REPEAT_LAST the 2037 choice is also applied to every later cohort, so
-    its cost sums those cohorts too. Learning by doing will break separability.
+    survival curve, NOT the per-car Lambda (lifetime()). Every cohort in the window is
+    chosen this way (P81, 11/16/2026); 2026-2037 are the headline decision years. Under
+    AfterDecision.FIXED, years after 2037 take after_mix instead. Learning by doing will
+    break separability. `start` is unused (sales do not affect the choice) and kept for
+    callers.
     """
     choices = tuple(choices)
-    dec = list(decision_years(setup))
-    sv = survival_of(setup)
-    start = start_fleet(setup, sv) if start is None else start
-    # Sales do not depend on the mix: simulate once with any mix.
-    sales = F.simulate(start, sv, window_years(setup), lambda y: {choices[0]: 1.0}, STOCK_TYPES).sales.sum(axis=1)
-    out = {}
-    repeat = AfterDecision(setup.after_decision) is AfterDecision.REPEAT_LAST
-    for y in dec:
-        later = [t for t in window_years(setup) if t > y] if (repeat and y == dec[-1]) else []
-        cost = {k: sales[y] * cohort_cost(setup, k, y) + sum(sales[t] * cohort_cost(setup, k, t) for t in later)
-                for k in choices}
-        best = min(cost, key=cost.get)
-        out[y] = {best: 1.0}
-    return out
+    years = list(window_years(setup))
+    if AfterDecision(setup.after_decision) is AfterDecision.FIXED:
+        years = list(decision_years(setup))
+    return {y: {best_type(setup, y, choices): 1.0} for y in years}
 
 
 @dataclass(frozen=True)
 class FleetResult:
-    mix: pd.DataFrame  # decision years x type: share of new sales
+    mix: pd.DataFrame  # headline decision years (2026-2037) x type: share of new sales
     fleet: F.FleetStock  # stock by type and age, sales, retirements (window years)
     production: pd.DataFrame  # year x type, g CO2e (new cars, counted in the year built)
     driving: pd.DataFrame  # year x stock type, g CO2e
     by_cohort: pd.DataFrame  # year, type, model_year, production, driving (g CO2e)
     _reporting_end: int = REPORTING_END
+
+    @property
+    def mix_all(self) -> pd.DataFrame:
+        """Share of new sales by type in every window year (incl. after 2037)."""
+        return self.fleet.sales[list(TYPES)].div(self.fleet.sales[list(TYPES)].sum(axis=1), axis=0)
 
     @property
     def emissions(self) -> pd.DataFrame:
@@ -455,9 +459,11 @@ class FleetResult:
 def fleet_plan(setup: AggSetup, mix=None, choices=TYPES, start=None, links=None) -> FleetResult:
     """Simulate the fixed fleet over the accounting window and add up its emissions.
 
-    mix: None -> optimal_mix over `choices`; a dict {type: share} used in every decision
-    year; or {year: {type: share}} for each decision year. After the last decision year
-    the setup's AfterDecision rule applies.
+    mix: None -> optimal_mix over `choices` (every cohort in the window chosen
+    separately); a dict {type: share} used in EVERY window year (e.g. the 2025-mix
+    baseline); or {year: {type: share}} for each decision year 2026-2037, with later
+    years following the setup's AfterDecision rule (OPTIMIZE: planner's choice over
+    `choices`; FIXED: after_mix).
     start: override the starting fleet {stock type: stock by age} (tests); default is
     the DLT 2025 fleet by fuel and age (or uniform setup.start_shares).
     """
@@ -469,14 +475,14 @@ def fleet_plan(setup: AggSetup, mix=None, choices=TYPES, start=None, links=None)
     if mix is None:
         decisions = optimal_mix(setup, choices, start)
     elif all(isinstance(k, str) for k in mix):
-        decisions = {y: _check_mix(dict(mix)) for y in dec}
+        decisions = {y: _check_mix(dict(mix)) for y in window_years(setup)}
     else:
         if sorted(mix) != dec:
             raise ValueError(f"mix must give every decision year {dec[0]}-{dec[-1]}")
         decisions = {int(y): _check_mix(dict(m)) for y, m in mix.items()}
 
     years = list(window_years(setup))
-    fs = F.simulate(start, sv, years, _mix_fn(setup, decisions), STOCK_TYPES)
+    fs = F.simulate(start, sv, years, _mix_fn(setup, decisions, tuple(choices)), STOCK_TYPES)
     A = sv.max_age + 1
     ages = np.arange(A)
     km = km_vector(setup, A)

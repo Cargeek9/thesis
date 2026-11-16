@@ -3,9 +3,9 @@ compared with a baseline that keeps the 2025 registration mix (fuel_newreg_2025)
 year.
 
 Fleet model: fixed fleet N (P74), fitted survival (P71, P72), starting fleet by fuel and
-age (DLT, diesel excluded), calendar-year accounting. Decisions 2026-2037 (2037 mix
-repeated after) are made on the long window 2026-2080 (P81); from the same simulation the
-policy-relevant total 2026-2050 is reported. Every total is labeled with its years. Planner choices: gasoline eco car, hybrid, EV (China-built Dolphin).
+age (DLT, diesel excluded), calendar-year accounting. Every cohort's type is chosen
+separately on the long window 2026-2080 (P81); 2026-2037 are the headline decision years
+shown. From the same simulation the policy-relevant total 2026-2050 is reported. Every total is labeled with its years. Planner choices: gasoline eco car, hybrid, EV (China-built Dolphin).
 Baseline: 2025 registration shares with diesel removed and the rest rescaled to 1;
 plug-ins (not a new-car choice) are counted as hybrids, matching their placeholder.
 
