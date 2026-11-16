@@ -243,8 +243,11 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
   diesel). Could be refined with DLT new registrations by make and model.
 - The survival curve (P71, P72) was calibrated on all private passenger cars (รย.1,
   diesel included) but is applied to the small-car (non-diesel) fleet.
-- P57 mileage reaches 0 km at age 30 (linear extrapolation, floored): with L = 29 about 8-9%
-  of registered cars are 30+ in some window year and are counted as driving 0 km.
+- P57 mileage reaches 0 km at about age 30.6, so registered cars aged 30 and over drive
+  nothing in the model (up to 9% of the small-car fleet in some years). This is read as
+  "registered but no longer driven", consistent with P71 likely overstating on-road life.
+  No positive mileage floor is applied (Luke's decision, 11/16/2026); the line is only
+  kept from going negative, with a warning.
 - Calendar-year accounting truncates the driving of late cohorts at the window end while
   their production is counted in full in the year built, which tilts late choices against
   the EV. The 2080 window removes this for every decision-year cohort; it remains for the
