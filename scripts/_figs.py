@@ -27,8 +27,8 @@ GRID = "#e4e3df"
 SLOTS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 
 # One color per car type, everywhere.
-TYPE_COLOR = {"ev": SLOTS[0], "hybrid": SLOTS[1], "gasoline": SLOTS[2], "diesel": SLOTS[3]}
-TYPE_LABEL = {"ev": "EV (Dolphin)", "hybrid": "Hybrid", "gasoline": "Gasoline", "diesel": "Diesel"}
+TYPE_COLOR = {"ev": SLOTS[0], "hybrid": SLOTS[1], "gasoline": SLOTS[2]}
+TYPE_LABEL = {"ev": "EV (Dolphin)", "hybrid": "Hybrid (Honda City)", "gasoline": "Gasoline eco car"}
 
 # P58 gap cases as a 3-series categorical (first three slots validate all-pairs).
 GAP_COLOR = {"face_value": SLOTS[0], "wltp_era": SLOTS[1], "nedc_analogue": SLOTS[2]}

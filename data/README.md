@@ -35,16 +35,18 @@ header rows by searching for header cells, not by fixed positions.
 
 | File | Content | Used for |
 |---|---|---|
-| `cumulative_number_registered_vehicles.csv` | Year-end registered stock by law type and vehicle type, 1989-2025 (BE 2532-2568). Columns: law type, vehicle type, year (BE), count, unit. Source S26. | Age-structure rebuild for the survival calibration; fleet size N (P74). |
+| `cumulative_number_registered_vehicles.csv` | Year-end registered stock by law type and vehicle type, 1989-2025 (BE 2532-2568). Columns: law type, vehicle type, year (BE), count, unit. Source S26. | Age-structure rebuild for the survival calibration. |
 | `agecar_31Dec2020.xls` ... `agecar_31Dec2025.xls` | Year-end stock by age band: <1, 1, ..., 10 years, 11-15, 16-20, >20, unspecified. Header row found by the cell "<1 ปี". Source S27. | Survival calibration (P71, P72); 2025 starting fleet by age. The 2024 snapshot total is 120,591 below the cumulative file; the snapshot totals are used for 2020-2025. |
 | `newcar_2021 - w.xlsx` ... `newcar_2026 - w.xlsx` | New registrations by month and province; "Total" sheet (2021-2023: a single sheet named after the year), "Whole Kingdom" column. 2026 is a partial year. Source S28. | Consistency check only (2025: 506,439 vs 500,764 cars aged <1). |
-| `fuel_stock_2025.xlsx` | Stock by fuel type at 31 Dec 2025 (25 fuel columns plus unspecified). Header row found by the cell "รวม". | Starting fleet totals by fuel type. |
-| `fuel_newreg_2021.xls` ... `fuel_newreg_2025.xls` | Registrations by fuel type during each year. Header row found by the cell "รวม". The 2022 รย.1 columns sum to one car fewer than the stated total (source rounding; warned). The 2025 total (530,249) is about 5% above newcar_2025; only the fuel shares are used. | Fuel split of the recent ages (0-4) in the starting fleet; the 2025 registration-mix baseline in `scripts/planner_mix.py`. |
+| `fuel_stock_2025.xlsx` | Stock by fuel type at 31 Dec 2025 (25 fuel columns plus unspecified). Header row found by the cell "รวม". | Starting fleet totals by fuel type; fleet size N (P74, diesel excluded). Source S29. |
+| `fuel_newreg_2021.xls` ... `fuel_newreg_2025.xls` | Registrations by fuel type during each year. Header row found by the cell "รวม". The 2022 รย.1 columns sum to one car fewer than the stated total (source rounding; warned). The 2025 total (530,249) is about 5% above newcar_2025; only the fuel shares are used. | Fuel split of the recent ages (0-4) in the starting fleet; the 2025 registration-mix baseline (diesel removed) in `scripts/planner_mix.py`. Source S29. |
 
 Fuel columns map to model types in `thesis.dlt_data.FUEL_MAP`: gasoline (เบนซิน plus
-gas/blend columns), diesel (ดีเซล, diesel blends, diesel hybrids), hybrid (เบนซิน-ไฟฟ้า),
-ev (ไฟฟ้า), phev (plug-in hybrids); unspecified cars are spread in proportion. A new
-fuel column raises an error until it is added to the map.
+gas/blend columns), hybrid (เบนซิน-ไฟฟ้า), ev (ไฟฟ้า), phev (gasoline plug-ins). Every
+diesel column is labeled "diesel" and dropped: the model covers Dolphin-sized cars only.
+Unspecified cars are spread in proportion over all types before diesel is dropped, so the
+in-scope 2025 fleet is P74 = 8,661,292. A new fuel column raises an error until it is
+added to the map.
 
-Sources S26-S28 still need URLs and access dates in the Sheet. The two fuel files have
-no source row yet.
+Sources: S26 (cumulative stock), S27 (age snapshots), S28 (new registrations), S29 (fuel
+files), all from the DLT statistics portal.

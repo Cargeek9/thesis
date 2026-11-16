@@ -81,8 +81,20 @@ def test_every_fuel_column_mapped():
 
 def test_by_fuel_type_spreads_unspecified():
     fs = D.fuel_stock()
-    t = D.by_fuel_type(fs)
+    t = D.by_fuel_type(fs, include_excluded=True)
     assert t.sum() == pytest.approx(fs["รวม"])
-    known = {k: sum(v for c, v in fs.items() if D.FUEL_MAP.get(c) == k) for k in D.FUEL_TYPES}
+    known = {k: sum(v for c, v in fs.items() if D.FUEL_MAP.get(c) == k) for k in D.ALL_FUEL_TYPES}
     assert t["ev"] == pytest.approx(known["ev"] * fs["รวม"] / sum(known.values()))
     assert known["gasoline"] > fs["เบนซิน"]  # gas blends counted as gasoline
+
+
+def test_small_car_scope_drops_every_diesel_column():
+    fs = D.fuel_stock()
+    diesel_cols = ["ดีเซล", "ดีเซล-ไฟฟ้า", "ดีเซล-ไฟฟ้าแบบเสียบปลั๊ก", "LPGและดีเซล", "CNG-ดีเซล"]
+    assert all(D.FUEL_MAP[c] == "diesel" for c in diesel_cols)
+    t = D.by_fuel_type(fs)
+    assert list(t.index) == list(D.FUEL_TYPES) and "diesel" not in t.index
+    # Full allocation minus diesel: P74 = 8,661,292 (spreading unspecified only over the
+    # non-diesel types instead would give 8,662,199)
+    assert t.sum() == pytest.approx(8_661_292, abs=0.5)
+    assert D.fuel_mix(D.fuel_newreg(2025)).sum() == pytest.approx(1.0)

@@ -41,7 +41,6 @@ from thesis.scenarios import (
     BATTERY_FACTOR_KG_PER_KWH,
     DEFAULT_BEYOND_PATH,
     DOLPHIN_CONSUMPTION,
-    FUELS,
     INCUMBENTS,
     NEW_CAR_PRODUCTION,
     T0,
@@ -93,13 +92,9 @@ def model_year_factor(model_year, gain: float = 0.0, base_year: int = T0):
     return _scalar_or_array((1.0 - gain) ** (np.asarray(model_year, dtype=float) - base_year))
 
 
-def fuel_wtw_g_per_L(fuel: str = "e20") -> float:
-    """Well-to-wheel fuel factor, g/L: fossil-only combustion + upstream (scenarios.FUELS).
-
-    e20: P23 + P24 (gasohol E20). b7: P75 + P76 (diesel B7).
-    """
-    comb, up = FUELS[fuel]
-    return params.get(comb) + params.get(up)
+def fuel_wtw_g_per_L() -> float:
+    """E20 well-to-wheel: fossil-only combustion (P23) + upstream (P24), g/L."""
+    return params.get("P23") + params.get("P24")
 
 
 def fuel_use_L_per_km(car: str) -> float:
@@ -130,15 +125,14 @@ def fuel_car_g_per_km(
     model_year=T0,
     gain: float = 0.0,
 ):
-    """Well-to-wheel g/km of a gasoline, hybrid, or diesel car (name in scenarios.INCUMBENTS).
+    """Well-to-wheel g/km of a gasoline or hybrid car (name in scenarios.INCUMBENTS).
 
     gap: the scenario's real-world gap (P58 case); applied according to the car's tag.
     For an existing incumbent leave model_year/gain at their defaults (fuel economy
     constant with age); for a new car of model year y pass model_year=y and the P67 gain.
     """
     g = applied_gap(car, gap, gap_sensitivity)
-    fuel = INCUMBENTS[car]["fuel"] if car in INCUMBENTS else "e20"
-    return fuel_wtw_g_per_L(fuel) * fuel_use_L_per_km(car) * (1.0 + g) * model_year_factor(
+    return fuel_wtw_g_per_L() * fuel_use_L_per_km(car) * (1.0 + g) * model_year_factor(
         model_year, gain
     )
 
@@ -253,7 +247,5 @@ def production_th(
 
 
 def production_new_fuel_car(kind: str) -> float:
-    """Production emissions of a new gasoline, hybrid, or diesel car, g CO2e.
-
-    Diesel uses P47 as a placeholder (scenarios.NEW_CAR_PRODUCTION)."""
+    """Production emissions of a new gasoline or hybrid car (aggregate model), g CO2e."""
     return params.get(NEW_CAR_PRODUCTION[kind])

@@ -1,5 +1,5 @@
 """Per-car crossover year: first purchase year in which a new EV (China-built Dolphin) has
-lower full-life emissions (Lambda) than a new hybrid, and than a new diesel car, under
+lower full-life emissions (Lambda) than a new hybrid, and than a new gasoline eco car, under
 each Thai grid scenario and all three P58 gap cases.
 
 alpha (P69) has no point estimate: the CSV covers alpha = 0, 0.5 and 1 (the figure shows
@@ -21,7 +21,7 @@ from thesis import aggregate as A
 from thesis.scenarios import REAL_WORLD_GAP, T0, T_END, THAI_GRID
 
 ALPHAS = (0.0, 0.5, 1.0)
-AGAINST = ("hybrid", "diesel")
+AGAINST = ("hybrid", "gasoline")
 
 
 def compute() -> pd.DataFrame:
@@ -56,7 +56,7 @@ def plot(df: pd.DataFrame):
         ax.set_xticks(list(range(T0, T_END + 1, 2)) + [none_x])
         ax.set_xticklabels([str(t) for t in range(T0, T_END + 1, 2)] + ["none\nby 2037"])
         ax.set_xlim(T0 - 0.7, none_x + 0.7)
-        ax.set_title(f"EV vs new {k}", loc="left")
+        ax.set_title(f"EV vs new {G.TYPE_LABEL[k].lower()}", loc="left")
         ax.set_xlabel("First purchase year with lower EV lifetime emissions")
         ax.grid(axis="y", visible=False)
     axes[0].set_yticks(range(len(grids)))
@@ -65,15 +65,15 @@ def plot(df: pd.DataFrame):
     axes[0].legend(loc="lower right", title="Real-world gap (P58)", title_fontsize=8)
     fig.suptitle("Per-car crossover year by Thai grid path (marker: alpha = 0.5; bar: alpha 0 to 1)",
                  x=0.01, ha="left", fontsize=11, color=G.TEXT)
-    fig.text(0.01, -0.04, "China-built Dolphin; full-life Lambda, L = 20 yr (P66). New diesel uses P77 "
-             "(fleet-average fuel use) and P47 production: placeholders.", fontsize=7.5, color=G.TEXT_2)
+    fig.text(0.01, -0.04, "China-built Dolphin; full-life Lambda, L = 20 yr (P66). Hybrid = Honda City (P25), "
+             "gasoline = eco car (P62).", fontsize=7.5, color=G.TEXT_2)
     fig.tight_layout()
     return fig
 
 
 def main() -> None:
     df = compute()
-    print("Crossover year, EV vs hybrid / EV vs diesel (alpha = 0 | 0.5 | 1); None = none by 2037")
+    print("Crossover year, EV vs hybrid / EV vs gasoline eco car (alpha = 0 | 0.5 | 1); none = none by 2037")
     for (thai, gap), g in df.groupby(["thai_grid", "gap_case"], sort=False):
         cells = []
         for k in AGAINST:

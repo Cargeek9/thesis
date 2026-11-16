@@ -71,8 +71,8 @@ from thesis.scenarios import (
 INCUMBENT = "incumbent"
 # New-car types: Dolphin built in China or Thailand; new hybrid (Honda City, P25 + P48);
 # new gasoline eco car (P62 + P47).
-NEW_CARS = ("ev_cn", "ev_th", "hybrid", "gasoline", "diesel")
-_FUEL_CAR_MODEL = {"hybrid": "honda_city", "gasoline": "eco_car", "diesel": "diesel_car"}
+NEW_CARS = ("ev_cn", "ev_th", "hybrid", "gasoline")
+_FUEL_CAR_MODEL = {"hybrid": "honda_city", "gasoline": "eco_car"}
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -174,8 +174,7 @@ def g_per_km(setup: Setup, car: str, t: int, bought: int | None = None) -> float
         )
     if car in _FUEL_CAR_MODEL:
         return V.fuel_car_g_per_km(
-            _FUEL_CAR_MODEL[car], setup.gap, setup.gap_sensitivity,  # flag only reaches P77
-            model_year=bought, gain=setup.efficiency_gain,
+            _FUEL_CAR_MODEL[car], setup.gap, model_year=bought, gain=setup.efficiency_gain
         )
     raise ValueError(f"Unknown car type {car!r}; expected {INCUMBENT!r} or one of {NEW_CARS}")
 
@@ -287,7 +286,7 @@ def plan_total(setup: Setup, plan) -> float:
 
 def successor(setup: Setup) -> str:
     """New car of the incumbent's powertrain, used in the "keep" baseline."""
-    return INCUMBENTS[setup.incumbent]["powertrain"]  # "gasoline", "hybrid" or "diesel"
+    return INCUMBENTS[setup.incumbent]["powertrain"]  # "gasoline" or "hybrid"
 
 
 def like_for_like_plan(setup: Setup, car: str, s: int | None) -> Plan:

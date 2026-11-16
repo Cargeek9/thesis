@@ -4,9 +4,9 @@ year.
 
 Fleet model: fixed fleet N (P74), fitted survival (P71, P72), starting fleet by fuel and
 age (DLT), calendar-year accounting 2026-2050, decision years 2026-2037 (2037 mix
-repeated after). Planner choices: gasoline, hybrid, EV (China-built Dolphin), diesel.
-Baseline: 2025 registration shares; plug-ins (not a new-car choice) are counted as
-hybrids, matching their per-km placeholder.
+repeated after). Planner choices: gasoline eco car, hybrid, EV (China-built Dolphin).
+Baseline: 2025 registration shares with diesel removed and the rest rescaled to 1;
+plug-ins (not a new-car choice) are counted as hybrids, matching their placeholder.
 
 alpha (P69) has no point estimate: alpha = 0.5 in the figure; the CSV adds 0 and 1.
 Results depend on hybrid/eco-car fuel economy, so all three P58 gap cases are reported.
@@ -34,8 +34,8 @@ GAP_GRAY = {"face_value": "#c3c2b7", "wltp_era": "#898781", "nedc_analogue": "#5
 
 
 def baseline_mix() -> dict[str, float]:
-    m = D.fuel_mix(D.fuel_newreg(2025))
-    mix = {"gasoline": m["gasoline"], "diesel": m["diesel"], "hybrid": m["hybrid"] + m["phev"], "ev": m["ev"]}
+    m = D.fuel_mix(D.fuel_newreg(2025))  # diesel removed, in-scope shares rescaled to 1
+    mix = {"gasoline": m["gasoline"], "hybrid": m["hybrid"] + m["phev"], "ev": m["ev"]}
     return {k: float(v) for k, v in mix.items()}
 
 

@@ -32,8 +32,8 @@ Fleet model: calendar-year accounting (as in Milovanoff et al.'s fleet_lca_f.R)
 
     Starting fleet types are "existing_*" (built before 2026; production not counted;
     no P67 gain), by fuel and age from the DLT fuel files (fleet.starting_fleet_by_type):
-    existing_gasoline = P60 fleet average and existing_diesel = P77 (P58 gap only with
-    fleet_gap_sensitivity: basis unclear), existing_hybrid = P25 + gap, existing_ev =
+    existing_gasoline = P60 fleet average (P58 gap only with fleet_gap_sensitivity:
+    basis unclear), existing_hybrid = P25 + gap, existing_ev =
     Dolphin, existing_phev = P25 + gap (PLACEHOLDER: plug-ins get the hybrid's per-km
     emissions; no PHEV consumption or charging share yet). Plug-ins are not a new-car
     choice.
@@ -78,11 +78,11 @@ from thesis.scenarios import (
     BeyondPath,
 )
 
-TYPES = ("gasoline", "hybrid", "ev", "diesel")  # new cars
-# Built before 2026; one per DLT fuel type (dlt_data.FUEL_TYPES).
-EXISTING_TYPES = ("existing_gasoline", "existing_diesel", "existing_hybrid", "existing_ev", "existing_phev")
+TYPES = ("gasoline", "hybrid", "ev")  # new cars (small-car scope; no diesel)
+# Built before 2026; one per in-scope DLT fuel type (dlt_data.FUEL_TYPES).
+EXISTING_TYPES = ("existing_gasoline", "existing_hybrid", "existing_ev", "existing_phev")
 STOCK_TYPES = EXISTING_TYPES + TYPES
-_FUEL_CAR_MODEL = {"gasoline": "eco_car", "hybrid": "honda_city", "diesel": "diesel_car"}  # P62, P25, P77
+_FUEL_CAR_MODEL = {"gasoline": "eco_car", "hybrid": "honda_city"}  # P62, P25
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -109,7 +109,7 @@ class AggSetup:
     after_mix: tuple[tuple[str, float], ...] | None = None  # for AfterDecision.FIXED
     # None: by fuel from DLT (default); or uniform shares of EXISTING_TYPES at every age
     start_shares: tuple[tuple[str, float], ...] | None = DEFAULT_START_SHARES
-    fleet_gap_sensitivity: bool = False  # apply P58 gap to unclear-basis P60 and P77 (diesel)
+    fleet_gap_sensitivity: bool = False  # apply P58 gap to the unclear-basis P60 fleet average
 
     def __post_init__(self):
         if self.ev_build not in ("cn", "th"):
@@ -150,8 +150,6 @@ def g_per_km(setup: AggSetup, k: str, t: int, model_year):
     """
     if k == "existing_gasoline":
         return V.fuel_car_g_per_km("fleet_average", setup.gap, setup.fleet_gap_sensitivity)
-    if k == "existing_diesel":
-        return V.fuel_car_g_per_km("diesel_car", setup.gap, setup.fleet_gap_sensitivity)
     if k in ("existing_hybrid", "existing_phev"):
         # existing_phev: PLACEHOLDER, the hybrid's per-km emissions (see module docstring)
         return V.fuel_car_g_per_km("honda_city", setup.gap)
@@ -164,8 +162,7 @@ def g_per_km(setup: AggSetup, k: str, t: int, model_year):
         )
     if k in _FUEL_CAR_MODEL:
         return V.fuel_car_g_per_km(
-            _FUEL_CAR_MODEL[k], setup.gap, setup.fleet_gap_sensitivity,  # flag reaches P77 only
-            model_year=model_year, gain=setup.efficiency_gain,
+            _FUEL_CAR_MODEL[k], setup.gap, model_year=model_year, gain=setup.efficiency_gain,
         )
     raise ValueError(f"Unknown type {k!r}; expected one of {TYPES}")
 
@@ -300,9 +297,10 @@ def start_fleet(setup: AggSetup, survival: F.Survival | None = None) -> dict[str
     """End-2025 stock by type and age: by DLT fuel type (default), or the DLT age
     snapshot split by uniform start_shares."""
     sv = survival_of(setup) if survival is None else survival
+    by_type = F.starting_fleet_by_type(sv)
     if setup.start_shares is None:
-        return {f"existing_{k}": v for k, v in F.starting_fleet_by_type(sv).items()}
-    base = F.starting_fleet(sv)
+        return {f"existing_{k}": v for k, v in by_type.items()}
+    base = sum(by_type.values())  # in-scope (non-diesel) fleet by age
     return {k: base * sh for k, sh in setup.start_shares}
 
 

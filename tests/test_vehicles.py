@@ -163,23 +163,3 @@ def test_alpha_out_of_range():
 def test_new_fuel_car_production():
     assert V.production_new_fuel_car("gasoline") == pytest.approx(7.2e6)
     assert V.production_new_fuel_car("hybrid") == pytest.approx(7.2e6)
-
-
-# --- Diesel (P75, P76, P77) --------------------------------------------------------
-
-
-def test_diesel_wtw():
-    assert V.fuel_wtw_g_per_L("b7") == pytest.approx(2550.4 + 367.2)
-    assert V.fuel_car_g_per_km("diesel_car") == pytest.approx(2917.6 * 0.0808)
-    assert V.fuel_car_g_per_km("diesel_car") == pytest.approx(236, abs=0.5)
-
-
-def test_diesel_gap_rule_like_P60():
-    gap = REAL_WORLD_GAP["nedc_analogue"]
-    base = V.fuel_car_g_per_km("diesel_car")
-    assert V.fuel_car_g_per_km("diesel_car", gap=gap) == base
-    assert V.fuel_car_g_per_km("diesel_car", gap=gap, gap_sensitivity=True) == pytest.approx(base * 1.39)
-
-
-def test_e20_unchanged_by_fuel_argument():
-    assert V.fuel_wtw_g_per_L() == V.fuel_wtw_g_per_L("e20") == pytest.approx(2162.3)

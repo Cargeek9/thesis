@@ -1,7 +1,6 @@
 """Individual model across incumbent ages 0 to L - 1, under both end-of-horizon options.
 
-For each incumbent (older car P61, fleet-average gasoline P60, diesel P77, Honda City
-hybrid P25) and age in 2026, the Kim et al. (2003) dynamic program chooses when to
+For each incumbent (older car P61, fleet-average gasoline P60, Honda City hybrid P25) and age in 2026, the Kim et al. (2003) dynamic program chooses when to
 replace it and with what (China-built Dolphin or new hybrid; every later purchase also
 free). Reported: first replacement year and car, and the saving against the keep
 baseline (keep to age L, then like-for-like new cars).
@@ -27,10 +26,10 @@ import _figs as G
 from thesis import individual as I
 from thesis.scenarios import DEFAULT_SERVICE_LIFE, REAL_WORLD_GAP, EndOfHorizon, incumbent_age_sweep
 
-INCUMBENTS = ("older_car", "fleet_average", "diesel_car", "honda_city")
+INCUMBENTS = ("older_car", "fleet_average", "honda_city")
 INC_LABEL = {"older_car": "Older car, 10 km/L (P61)", "fleet_average": "Fleet-average gasoline (P60)",
-             "diesel_car": "Diesel (P77)", "honda_city": "Honda City hybrid (P25)"}
-INC_COLOR = dict(zip(INCUMBENTS, G.SLOTS[:4]))
+             "honda_city": "Honda City hybrid (P25)"}
+INC_COLOR = dict(zip(INCUMBENTS, G.SLOTS[:3]))
 CHOICES = ("ev_cn", "hybrid")
 ALPHA = 0.5
 EOH_LABEL = {EndOfHorizon.SPREAD: "(a) horizon 2037, production spread",
@@ -68,7 +67,7 @@ def plot(df: pd.DataFrame):
         for n, inc in enumerate(INCUMBENTS):
             sub = d[(d.end_of_horizon == eoh.value) & (d.incumbent == inc)]
             c = INC_COLOR[inc]
-            off = (n - 1.5) * 0.22  # small vertical offset so coincident years stay visible
+            off = (n - 1) * 0.22  # small vertical offset so coincident years stay visible
             ax_y.plot(sub.age_2026, sub.first_replacement + off, color=c, lw=1.5, alpha=0.6)
             for car, mk, face in (("ev_cn", "o", c), ("hybrid", "s", G.SURFACE)):
                 p = sub[sub.first_car == car]
@@ -96,8 +95,7 @@ def plot(df: pd.DataFrame):
     fig.suptitle("Individual replacement by incumbent age (main grid, alpha = 0.5, face value, L = 20)",
                  x=0.01, ha="left", fontsize=11, color=G.TEXT)
     fig.text(0.01, -0.02, "Keep baseline: incumbent to age L, then a new car of the same powertrain "
-             "(diesel successor uses P77 fleet-average fuel use, a placeholder, which drives the diesel V-shape). "
-             "Markers offset slightly in y.", fontsize=7.5, color=G.TEXT_2)
+             "(gasoline: P62 eco car; hybrid: P25). Markers offset slightly in y.", fontsize=7.5, color=G.TEXT_2)
     fig.tight_layout()
     return fig
 

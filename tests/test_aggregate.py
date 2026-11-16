@@ -275,13 +275,7 @@ def test_planner_matches_lifetime_flat_grid_whole_life(alpha):
         assert res.mix.loc[t, tab.loc[t].idxmin()] == 1.0
 
 
-# --- Diesel and plug-ins (item 4) ---------------------------------------------------
-
-
-def test_new_diesel_type(flat):
-    lt = A.lifetime(flat, "diesel", 2026)
-    assert lt.total == pytest.approx(M_FUEL + L * KM * 2917.6 * 0.0808)
-    assert A.crossover(flat, against="diesel").year is not None  # EV below 236 g/km diesel
+# --- Small-car scope: plug-ins and starting fleet ---------------------------------------------------
 
 
 def test_phev_placeholder_uses_hybrid(fleet_setup):
@@ -298,10 +292,5 @@ def test_default_start_fleet_by_fuel(fleet_setup):
     totals = D.by_fuel_type(D.fuel_stock())
     for k in D.FUEL_TYPES:
         assert start[f"existing_{k}"].sum() == pytest.approx(totals[k])
-
-
-def test_diesel_gap_flag_in_fleet(fleet_setup):
-    g = replace(fleet_setup, gap_case="nedc_analogue")
-    e = A.g_per_km(g, "existing_diesel", 2030, 2015)
-    assert e == pytest.approx(V.fuel_car_g_per_km("diesel_car"))
-    assert A.g_per_km(replace(g, fleet_gap_sensitivity=True), "existing_diesel", 2030, 2015) == pytest.approx(1.39 * e)
+    assert sum(v.sum() for v in start.values()) == pytest.approx(F.fleet_size())
+    assert not any("diesel" in k for k in A.STOCK_TYPES)

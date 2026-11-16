@@ -208,11 +208,12 @@ def new_registration_years() -> list[int]:
 #             LNG, gasoline-ethanol, and the LPG-gasoline mild hybrid). Gas-converted cars
 #             are counted as gasoline cars: they are gasoline engines, and their gas use
 #             is not modeled separately.
-#   diesel:   ดีเซล and the diesel blends, plus diesel hybrids (ดีเซล-ไฟฟ้า, about 0.1% of
-#             the fleet).
+#   diesel:   ดีเซล and the diesel blends, diesel hybrids and diesel plug-ins. OUT OF SCOPE
+#             (Dolphin-sized cars only; hardly any small diesels are sold): labeled
+#             only so they can be dropped from the fleet.
 #   hybrid:   เบนซิน-ไฟฟ้า (gasoline hybrids, HEV).
 #   ev:       ไฟฟ้า (battery EVs).
-#   phev:     plug-in hybrids, gasoline or diesel.
+#   phev:     gasoline plug-in hybrids (incumbent only).
 #   None:     unspecified, hydrogen, and no fuel: spread across the types in proportion.
 FUEL_MAP: dict[str, str | None] = {
     "เบนซิน": "gasoline",
@@ -234,14 +235,16 @@ FUEL_MAP: dict[str, str | None] = {
     "เบนซิน-ไฟฟ้า": "hybrid",
     "ไฟฟ้า": "ev",
     "เบนซิน-ไฟฟ้าแบบเสียบปลั๊ก": "phev",
-    "ดีเซล-ไฟฟ้าแบบเสียบปลั๊ก": "phev",
+    "ดีเซล-ไฟฟ้าแบบเสียบปลั๊ก": "diesel",
     "LPG-เบนซิน-ไฟฟ้าแบบเสียบปลั๊ก": "phev",
-    "LPG-ดีเซล-ไฟฟ้าแบบเสียบปลั๊ก": "phev",
+    "LPG-ดีเซล-ไฟฟ้าแบบเสียบปลั๊ก": "diesel",
     "ไม่ระบุ": None,
     "ไฮโดรเจน": None,
     "ไม่ใช้เชื้อเพลิง": None,
 }
-FUEL_TYPES = ("gasoline", "diesel", "hybrid", "ev", "phev")
+ALL_FUEL_TYPES = ("gasoline", "diesel", "hybrid", "ev", "phev")
+EXCLUDED_FUEL_TYPES = ("diesel",)  # outside the small-car scope
+FUEL_TYPES = tuple(k for k in ALL_FUEL_TYPES if k not in EXCLUDED_FUEL_TYPES)  # in scope
 _TOTAL_CELL = "รวม"
 
 
@@ -314,9 +317,14 @@ def fuel_newreg(year: int) -> dict[str, int]:
     return _fuel_row(rows, path.name)
 
 
-def by_fuel_type(counts: dict[str, int]) -> pd.Series:
-    """Map DLT fuel columns to FUEL_TYPES; spread unspecified cars in proportion."""
-    s = pd.Series(0.0, index=list(FUEL_TYPES))
+def by_fuel_type(counts: dict[str, int], include_excluded: bool = False) -> pd.Series:
+    """Map DLT fuel columns to fuel types; spread unspecified cars in proportion.
+
+    Unspecified cars are spread over ALL types (diesel included), and diesel is then
+    dropped unless include_excluded: the in-scope fleet is the full allocation minus the
+    diesel cars. For the 2025 stock this gives P74 (8,661,292).
+    """
+    s = pd.Series(0.0, index=list(ALL_FUEL_TYPES))
     unspec = 0.0
     for col, n in counts.items():
         if col == _TOTAL_CELL:
@@ -326,10 +334,11 @@ def by_fuel_type(counts: dict[str, int]) -> pd.Series:
             unspec += n
         else:
             s[t] += n
-    return s + unspec * s / s.sum()
+    s = s + unspec * s / s.sum()
+    return s if include_excluded else s[list(FUEL_TYPES)]
 
 
-def fuel_mix(counts: dict[str, int]) -> pd.Series:
-    """Shares of FUEL_TYPES."""
-    s = by_fuel_type(counts)
+def fuel_mix(counts: dict[str, int], include_excluded: bool = False) -> pd.Series:
+    """Fuel-type shares; without excluded types the in-scope shares are rescaled to 1."""
+    s = by_fuel_type(counts, include_excluded)
     return s / s.sum()

@@ -79,8 +79,7 @@ def test_calibration_recovers_known_parameters(L, beta):
 def test_starting_fleet_matches_2025_snapshot(sv):
     x = F.starting_fleet(sv)
     w = D.age_bands_wide().loc[2025]
-    assert x.sum() == pytest.approx(F.fleet_size())
-    assert F.fleet_size() == 12_522_390
+    assert x.sum() == pytest.approx(12_522_390)  # all รย.1 cars, diesel included
     np.testing.assert_allclose(F.band_shares_from_ages(x), (w[list(D.BAND_LABELS)] / w.sum()).to_numpy())
     assert x[0] == pytest.approx(500_764)
     # split bands follow the rebuilt 2025 shape
@@ -158,8 +157,11 @@ def test_survival_cases_read_register():
     assert P.get("P73") == 20
 
 
-def test_fleet_size_register_matches_dlt():
-    assert F.fleet_size() == D.stock_by_year().loc[2025] == D.total_by_snapshot().loc[2025]
+def test_fleet_size_register_matches_dlt(sv):
+    # P74: end-2025 รย.1 stock excluding diesel, computed from the DLT files
+    by = F.starting_fleet_by_type(sv)
+    assert F.fleet_size() == 8_661_292
+    assert sum(v.sum() for v in by.values()) == pytest.approx(F.fleet_size(), abs=0.5)
 
 
 # --- Starting fleet by fuel type --------------------------------------------------
@@ -170,7 +172,7 @@ def test_starting_fleet_by_type_totals(sv):
     totals = D.by_fuel_type(D.fuel_stock())
     for k in D.FUEL_TYPES:
         assert by[k].sum() == pytest.approx(totals[k], rel=1e-9)
-    np.testing.assert_allclose(sum(by.values()), F.starting_fleet(sv), rtol=1e-9)
+    assert set(by) == set(D.FUEL_TYPES)
     assert min(v.min() for v in by.values()) >= 0
 
 
@@ -179,11 +181,11 @@ def test_starting_fleet_recent_ages_use_registration_mix(sv):
     ages = F.starting_fleet(sv)
     for r in D.fuel_newreg_years():
         a = 2025 - r
-        mix = D.fuel_mix(D.fuel_newreg(r))
+        mix = D.fuel_mix(D.fuel_newreg(r), include_excluded=True)  # diesel share removed
         assert by["ev"][a] == pytest.approx(ages[a] * mix["ev"])
     # older ages share one mix
     old = max(2025 - r for r in D.fuel_newreg_years()) + 1
-    assert by["diesel"][old] / ages[old] == pytest.approx(by["diesel"][old + 10] / ages[old + 10])
+    assert by["gasoline"][old] / ages[old] == pytest.approx(by["gasoline"][old + 10] / ages[old + 10])
 
 
 def test_starting_fleet_only_2025_file_warns(sv, monkeypatch):
