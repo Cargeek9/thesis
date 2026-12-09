@@ -143,7 +143,7 @@ def main() -> None:
           .to_string())
     nr25, lt1 = D.new_registrations(2025), w.loc[2025, "<1"]
     print(f"  2025 new registrations {nr25:,} vs snapshot '<1 year' {lt1:,}: {nr25 / lt1 - 1:+.2%}")
-    print(f"  Rebuilt new cars vs new registrations: " + ", ".join(
+    print("  Rebuilt new cars vs new registrations: " + ", ".join(
         f"{y}: {rb.new[y]:,.0f} vs {D.new_registrations(y):,}" for y in rem.index if y in rb.new.index))
 
     # --- Sensitivity: L = 20 --------------------------------------------------------------

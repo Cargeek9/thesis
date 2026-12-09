@@ -25,3 +25,6 @@ packages = ["src/thesis"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# P57 reaches 0 km at about age 30; this expected warning is checked in test_vehicles.py
+# with pytest.warns and hidden elsewhere so the test summary stays readable.
+filterwarnings = ["ignore::thesis.vehicles.MileageFloorWarning"]

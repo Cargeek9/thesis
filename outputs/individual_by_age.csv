@@ -1,0 +1,361 @@
+end_of_horizon,gap_case,incumbent,age_2026,retires,first_replacement,first_car,replaced_before_retirement,in_near_term_2026_2030,saving_vs_keep_t,plan
+spread,face_value,older_car,0,2046,2026.0,hybrid,True,True,23.155587334929507,2026 hybrid
+spread,face_value,older_car,1,2045,2026.0,hybrid,True,True,22.01716755938418,2026 hybrid
+spread,face_value,older_car,2,2044,2026.0,hybrid,True,True,20.87874778383886,2026 hybrid
+spread,face_value,older_car,3,2043,2026.0,hybrid,True,True,19.74032800829353,2026 hybrid
+spread,face_value,older_car,4,2042,2026.0,hybrid,True,True,18.60190823274821,2026 hybrid
+spread,face_value,older_car,5,2041,2026.0,hybrid,True,True,17.463488457202878,2026 hybrid
+spread,face_value,older_car,6,2040,2026.0,hybrid,True,True,16.325068681657555,2026 hybrid
+spread,face_value,older_car,7,2039,2026.0,hybrid,True,True,15.186648906112229,2026 hybrid
+spread,face_value,older_car,8,2038,2026.0,hybrid,True,True,14.048229130566906,2026 hybrid
+spread,face_value,older_car,9,2037,2026.0,hybrid,True,True,12.660810221030172,2026 hybrid
+spread,face_value,older_car,10,2036,2026.0,hybrid,True,True,11.357966251578414,2026 hybrid
+spread,face_value,older_car,11,2035,2026.0,hybrid,True,True,10.13969722221163,2026 hybrid
+spread,face_value,older_car,12,2034,2026.0,ev_cn,True,True,9.013247643497486,2026 ev_cn
+spread,face_value,older_car,13,2033,2026.0,ev_cn,True,True,8.1223029190422,2026 ev_cn
+spread,face_value,older_car,14,2032,2026.0,ev_cn,True,True,7.271211064022682,2026 ev_cn
+spread,face_value,older_car,15,2031,2026.0,ev_cn,True,True,6.4576182852468635,2026 ev_cn
+spread,face_value,older_car,16,2030,2026.0,ev_cn,True,True,5.679023677448172,2026 ev_cn
+spread,face_value,older_car,17,2029,2026.0,ev_cn,True,True,4.902032799714208,2026 ev_cn
+spread,face_value,older_car,18,2028,2026.0,ev_cn,True,True,4.119584272468768,2026 ev_cn
+spread,face_value,older_car,19,2027,2026.0,hybrid,True,True,3.438242830336623,2026 hybrid
+spread,face_value,fleet_average,0,2046,2026.0,hybrid,True,True,13.972566875774298,2026 hybrid
+spread,face_value,fleet_average,1,2045,2026.0,hybrid,True,True,13.214635129929773,2026 hybrid
+spread,face_value,fleet_average,2,2044,2026.0,hybrid,True,True,12.456703384085253,2026 hybrid
+spread,face_value,fleet_average,3,2043,2026.0,hybrid,True,True,11.698771638240725,2026 hybrid
+spread,face_value,fleet_average,4,2042,2026.0,hybrid,True,True,10.940839892396204,2026 hybrid
+spread,face_value,fleet_average,5,2041,2026.0,hybrid,True,True,10.18290814655168,2026 hybrid
+spread,face_value,fleet_average,6,2040,2026.0,hybrid,True,True,9.424976400707157,2026 hybrid
+spread,face_value,fleet_average,7,2039,2026.0,hybrid,True,True,8.667044654862632,2026 hybrid
+spread,face_value,fleet_average,8,2038,2026.0,hybrid,True,True,7.909112909018111,2026 hybrid
+spread,face_value,fleet_average,9,2037,2026.0,hybrid,True,True,7.207677364889972,2026 hybrid
+spread,face_value,fleet_average,10,2036,2026.0,hybrid,True,True,6.559109425038414,2026 hybrid
+spread,face_value,fleet_average,11,2035,2026.0,hybrid,True,True,5.96340908946343,2026 hybrid
+spread,face_value,fleet_average,12,2034,2026.0,ev_cn,True,True,5.427820868732679,2026 ev_cn
+spread,face_value,fleet_average,13,2033,2026.0,ev_cn,True,True,5.0960301664524,2026 ev_cn
+spread,face_value,fleet_average,14,2032,2026.0,ev_cn,True,True,4.772384997799482,2026 ev_cn
+spread,face_value,fleet_average,15,2031,2026.0,ev_cn,True,True,4.454531569581863,2026 ev_cn
+spread,face_value,fleet_average,16,2030,2026.0,ev_cn,True,True,4.13996897653297,2026 ev_cn
+spread,face_value,fleet_average,17,2029,2027.0,ev_cn,True,True,3.8340437347980365,2027 ev_cn
+spread,face_value,fleet_average,18,2028,2028.0,ev_cn,False,True,3.5456693078671844,2028 ev_cn
+spread,face_value,fleet_average,19,2027,2027.0,ev_cn,False,True,3.123006613551557,2027 ev_cn
+spread,face_value,honda_city,0,2046,,,False,False,0.0,
+spread,face_value,honda_city,1,2045,,,False,False,0.0,
+spread,face_value,honda_city,2,2044,,,False,False,0.0,
+spread,face_value,honda_city,3,2043,,,False,False,0.0,
+spread,face_value,honda_city,4,2042,,,False,False,0.0,
+spread,face_value,honda_city,5,2041,,,False,False,0.0,
+spread,face_value,honda_city,6,2040,,,False,False,-1.862645149230957e-15,
+spread,face_value,honda_city,7,2039,,,False,False,-1.862645149230957e-15,
+spread,face_value,honda_city,8,2038,,,False,False,-1.862645149230957e-15,
+spread,face_value,honda_city,9,2037,2037.0,ev_cn,False,False,0.5394955925605707,2037 ev_cn
+spread,face_value,honda_city,10,2036,2036.0,ev_cn,False,False,0.990700026855681,2036 ev_cn
+spread,face_value,honda_city,11,2035,2035.0,ev_cn,False,False,1.3513155941032413,2035 ev_cn
+spread,face_value,honda_city,12,2034,2034.0,ev_cn,False,False,1.6188154949771258,2034 ev_cn
+spread,face_value,honda_city,13,2033,2033.0,ev_cn,False,False,1.7905357634033543,2033 ev_cn
+spread,face_value,honda_city,14,2032,2032.0,ev_cn,False,False,1.86342608177514,2032 ev_cn
+spread,face_value,honda_city,15,2031,2031.0,ev_cn,False,False,1.8342603113453146,2031 ev_cn
+spread,face_value,honda_city,16,2030,2030.0,ev_cn,False,True,1.6997120208338183,2030 ev_cn
+spread,face_value,honda_city,17,2029,2029.0,ev_cn,False,True,1.4106968326036782,2029 ev_cn
+spread,face_value,honda_city,18,2028,2028.0,ev_cn,False,True,0.9584453443169891,2028 ev_cn
+spread,face_value,honda_city,19,2027,2027.0,ev_cn,False,True,0.33367381363723425,2027 ev_cn
+spread,wltp_era,older_car,0,2046,2026.0,ev_cn,True,True,22.68185980699251,2026 ev_cn
+spread,wltp_era,older_car,1,2045,2026.0,ev_cn,True,True,21.474070049362563,2026 ev_cn
+spread,wltp_era,older_car,2,2044,2026.0,ev_cn,True,True,20.266280291732617,2026 ev_cn
+spread,wltp_era,older_car,3,2043,2026.0,ev_cn,True,True,19.058490534102667,2026 ev_cn
+spread,wltp_era,older_car,4,2042,2026.0,ev_cn,True,True,17.85070077647272,2026 ev_cn
+spread,wltp_era,older_car,5,2041,2026.0,ev_cn,True,True,16.642911018842767,2026 ev_cn
+spread,wltp_era,older_car,6,2040,2026.0,ev_cn,True,True,15.435121261212819,2026 ev_cn
+spread,wltp_era,older_car,7,2039,2026.0,ev_cn,True,True,14.227331503582874,2026 ev_cn
+spread,wltp_era,older_car,8,2038,2026.0,ev_cn,True,True,13.019541745952928,2026 ev_cn
+spread,wltp_era,older_car,9,2037,2026.0,ev_cn,True,True,12.324457125429118,2026 ev_cn
+spread,wltp_era,older_car,10,2036,2026.0,ev_cn,True,True,11.664892726484794,2026 ev_cn
+spread,wltp_era,older_car,11,2035,2026.0,ev_cn,True,True,11.038936092151406,2026 ev_cn
+spread,wltp_era,older_car,12,2034,2026.0,ev_cn,True,True,10.444527653385896,2026 ev_cn
+spread,wltp_era,older_car,13,2033,2026.0,ev_cn,True,True,9.879607841145207,2026 ev_cn
+spread,wltp_era,older_car,14,2032,2026.0,ev_cn,True,True,9.341822862237278,2026 ev_cn
+spread,wltp_era,older_car,15,2031,2026.0,ev_cn,True,True,8.828818923470038,2026 ev_cn
+spread,wltp_era,older_car,16,2030,2026.0,ev_cn,True,True,8.338095119576927,2026 ev_cn
+spread,wltp_era,older_car,17,2029,2026.0,ev_cn,True,True,7.836257009645537,2026 ev_cn
+spread,wltp_era,older_car,18,2028,2026.0,ev_cn,True,True,7.316243214099671,2026 ev_cn
+spread,wltp_era,older_car,19,2027,2026.0,ev_cn,True,True,6.770551017139629,2026 ev_cn
+spread,wltp_era,fleet_average,0,2046,2026.0,ev_cn,True,True,13.498839347837299,2026 ev_cn
+spread,wltp_era,fleet_average,1,2045,2026.0,ev_cn,True,True,12.671537619908154,2026 ev_cn
+spread,wltp_era,fleet_average,2,2044,2026.0,ev_cn,True,True,11.84423589197901,2026 ev_cn
+spread,wltp_era,fleet_average,3,2043,2026.0,ev_cn,True,True,11.01693416404986,2026 ev_cn
+spread,wltp_era,fleet_average,4,2042,2026.0,ev_cn,True,True,10.189632436120714,2026 ev_cn
+spread,wltp_era,fleet_average,5,2041,2026.0,ev_cn,True,True,9.36233070819157,2026 ev_cn
+spread,wltp_era,fleet_average,6,2040,2026.0,ev_cn,True,True,8.535028980262421,2026 ev_cn
+spread,wltp_era,fleet_average,7,2039,2026.0,ev_cn,True,True,7.707727252333278,2026 ev_cn
+spread,wltp_era,fleet_average,8,2038,2026.0,ev_cn,True,True,6.880425524404132,2026 ev_cn
+spread,wltp_era,fleet_average,9,2037,2026.0,ev_cn,True,True,6.871324269288918,2026 ev_cn
+spread,wltp_era,fleet_average,10,2036,2026.0,ev_cn,True,True,6.8660358999447935,2026 ev_cn
+spread,wltp_era,fleet_average,11,2035,2026.0,ev_cn,True,True,6.862647959403204,2026 ev_cn
+spread,wltp_era,fleet_average,12,2034,2026.0,ev_cn,True,True,6.859100878621094,2026 ev_cn
+spread,wltp_era,fleet_average,13,2033,2026.0,ev_cn,True,True,6.853335088555403,2026 ev_cn
+spread,wltp_era,fleet_average,14,2032,2026.0,ev_cn,True,True,6.8429967960140745,2026 ev_cn
+spread,wltp_era,fleet_average,15,2031,2026.0,ev_cn,True,True,6.8257322078050375,2026 ev_cn
+spread,wltp_era,fleet_average,16,2030,2026.0,ev_cn,True,True,6.799040418661728,2026 ev_cn
+spread,wltp_era,fleet_average,17,2029,2027.0,ev_cn,True,True,6.768267944729369,2027 ev_cn
+spread,wltp_era,fleet_average,18,2028,2028.0,ev_cn,False,True,6.742328249498084,2028 ev_cn
+spread,wltp_era,fleet_average,19,2027,2027.0,ev_cn,False,True,6.569382250779022,2027 ev_cn
+spread,wltp_era,honda_city,0,2046,2033.0,ev_cn,True,False,0.5509725303720795,2033 ev_cn
+spread,wltp_era,honda_city,1,2045,2033.0,ev_cn,True,False,0.42062791288354623,2033 ev_cn
+spread,wltp_era,honda_city,2,2044,2034.0,ev_cn,True,False,0.2953331293465607,2034 ev_cn
+spread,wltp_era,honda_city,3,2043,2034.0,ev_cn,True,False,0.18702509339357912,2034 ev_cn
+spread,wltp_era,honda_city,4,2042,2035.0,ev_cn,True,False,0.09301360423960536,2035 ev_cn
+spread,wltp_era,honda_city,5,2041,2036.0,ev_cn,True,False,0.02207860046192631,2036 ev_cn
+spread,wltp_era,honda_city,6,2040,,,False,False,-3.725290298461914e-15,
+spread,wltp_era,honda_city,7,2039,,,False,False,-1.862645149230957e-15,
+spread,wltp_era,honda_city,8,2038,,,False,False,-1.862645149230957e-15,
+spread,wltp_era,honda_city,9,2037,2037.0,ev_cn,False,False,0.8553841328267567,2037 ev_cn
+spread,wltp_era,honda_city,10,2036,2036.0,ev_cn,False,False,1.6118177461938095,2036 ev_cn
+spread,wltp_era,honda_city,11,2035,2035.0,ev_cn,False,False,2.2670031313190684,2035 ev_cn
+spread,wltp_era,honda_city,12,2034,2034.0,ev_cn,False,False,2.8184134888764043,2034 ev_cn
+spread,wltp_era,honda_city,13,2033,2033.0,ev_cn,False,False,3.26338485279184,2033 ev_cn
+spread,wltp_era,honda_city,14,2032,2032.0,ev_cn,False,False,3.59886690545859,2032 ev_cn
+spread,wltp_era,honda_city,15,2031,2031.0,ev_cn,False,False,3.8216335081294885,2031 ev_cn
+spread,wltp_era,honda_city,16,2030,2030.0,ev_cn,False,True,3.9283582295244655,2030 ev_cn
+spread,wltp_era,honda_city,17,2029,2029.0,ev_cn,False,True,3.869956692006558,2029 ev_cn
+spread,wltp_era,honda_city,18,2028,2028.0,ev_cn,False,True,3.637659493237853,2028 ev_cn
+spread,wltp_era,honda_city,19,2027,2027.0,ev_cn,False,True,3.22218289088184,2027 ev_cn
+spread,nedc_analogue,older_car,0,2046,2026.0,ev_cn,True,True,22.68185980699251,2026 ev_cn
+spread,nedc_analogue,older_car,1,2045,2026.0,ev_cn,True,True,21.474070049362563,2026 ev_cn
+spread,nedc_analogue,older_car,2,2044,2026.0,ev_cn,True,True,20.266280291732617,2026 ev_cn
+spread,nedc_analogue,older_car,3,2043,2026.0,ev_cn,True,True,19.058490534102667,2026 ev_cn
+spread,nedc_analogue,older_car,4,2042,2026.0,ev_cn,True,True,17.85070077647272,2026 ev_cn
+spread,nedc_analogue,older_car,5,2041,2026.0,ev_cn,True,True,16.642911018842767,2026 ev_cn
+spread,nedc_analogue,older_car,6,2040,2026.0,ev_cn,True,True,15.435121261212819,2026 ev_cn
+spread,nedc_analogue,older_car,7,2039,2026.0,ev_cn,True,True,14.227331503582874,2026 ev_cn
+spread,nedc_analogue,older_car,8,2038,2026.0,ev_cn,True,True,13.019541745952928,2026 ev_cn
+spread,nedc_analogue,older_car,9,2037,2026.0,ev_cn,True,True,12.682509329224398,2026 ev_cn
+spread,nedc_analogue,older_car,10,2036,2026.0,ev_cn,True,True,12.3689149997775,2026 ev_cn
+spread,nedc_analogue,older_car,11,2035,2026.0,ev_cn,True,True,12.076846300643684,2026 ev_cn
+spread,nedc_analogue,older_car,12,2034,2026.0,ev_cn,True,True,11.80424366277989,2026 ev_cn
+spread,nedc_analogue,older_car,13,2033,2026.0,ev_cn,True,True,11.549047517143062,2026 ev_cn
+spread,nedc_analogue,older_car,14,2032,2026.0,ev_cn,True,True,11.308904070541143,2026 ev_cn
+spread,nedc_analogue,older_car,15,2031,2026.0,ev_cn,True,True,11.08145952978206,2026 ev_cn
+spread,nedc_analogue,older_car,16,2030,2026.0,ev_cn,True,True,10.86421298959925,2026 ev_cn
+spread,nedc_analogue,older_car,17,2029,2026.0,ev_cn,True,True,10.623770009080301,2026 ev_cn
+spread,nedc_analogue,older_car,18,2028,2026.0,ev_cn,True,True,10.353069208649032,2026 ev_cn
+spread,nedc_analogue,older_car,19,2027,2026.0,ev_cn,True,True,10.044607872505727,2026 ev_cn
+spread,nedc_analogue,fleet_average,0,2046,2026.0,ev_cn,True,True,13.498839347837299,2026 ev_cn
+spread,nedc_analogue,fleet_average,1,2045,2026.0,ev_cn,True,True,12.671537619908154,2026 ev_cn
+spread,nedc_analogue,fleet_average,2,2044,2026.0,ev_cn,True,True,11.84423589197901,2026 ev_cn
+spread,nedc_analogue,fleet_average,3,2043,2026.0,ev_cn,True,True,11.01693416404986,2026 ev_cn
+spread,nedc_analogue,fleet_average,4,2042,2026.0,ev_cn,True,True,10.189632436120714,2026 ev_cn
+spread,nedc_analogue,fleet_average,5,2041,2026.0,ev_cn,True,True,9.36233070819157,2026 ev_cn
+spread,nedc_analogue,fleet_average,6,2040,2026.0,ev_cn,True,True,8.535028980262421,2026 ev_cn
+spread,nedc_analogue,fleet_average,7,2039,2026.0,ev_cn,True,True,7.707727252333278,2026 ev_cn
+spread,nedc_analogue,fleet_average,8,2038,2026.0,ev_cn,True,True,6.880425524404132,2026 ev_cn
+spread,nedc_analogue,fleet_average,9,2037,2026.0,ev_cn,True,True,7.229376473084199,2026 ev_cn
+spread,nedc_analogue,fleet_average,10,2036,2026.0,ev_cn,True,True,7.5700581732374985,2026 ev_cn
+spread,nedc_analogue,fleet_average,11,2035,2026.0,ev_cn,True,True,7.900558167895483,2026 ev_cn
+spread,nedc_analogue,fleet_average,12,2034,2026.0,ev_cn,True,True,8.218816888015088,2026 ev_cn
+spread,nedc_analogue,fleet_average,13,2033,2026.0,ev_cn,True,True,8.52277476455326,2026 ev_cn
+spread,nedc_analogue,fleet_average,14,2032,2026.0,ev_cn,True,True,8.810078004317939,2026 ev_cn
+spread,nedc_analogue,fleet_average,15,2031,2026.0,ev_cn,True,True,9.07837281411706,2026 ev_cn
+spread,nedc_analogue,fleet_average,16,2030,2026.0,ev_cn,True,True,9.325158288684047,2026 ev_cn
+spread,nedc_analogue,fleet_average,17,2029,2027.0,ev_cn,True,True,9.555780944164137,2027 ev_cn
+spread,nedc_analogue,fleet_average,18,2028,2028.0,ev_cn,False,True,9.779154244047444,2028 ev_cn
+spread,nedc_analogue,fleet_average,19,2027,2027.0,ev_cn,False,True,9.843439106145118,2027 ev_cn
+spread,nedc_analogue,honda_city,0,2046,2029.0,ev_cn,True,True,2.1127042062681762,2029 ev_cn
+spread,nedc_analogue,honda_city,1,2045,2030.0,ev_cn,True,True,1.847718269107826,2030 ev_cn
+spread,nedc_analogue,honda_city,2,2044,2030.0,ev_cn,True,True,1.5841474973732754,2030 ev_cn
+spread,nedc_analogue,honda_city,3,2043,2030.0,ev_cn,True,True,1.3205767256387249,2030 ev_cn
+spread,nedc_analogue,honda_city,4,2042,2030.0,ev_cn,True,True,1.0570059539041705,2030 ev_cn
+spread,nedc_analogue,honda_city,5,2041,2031.0,ev_cn,True,False,0.8048727226306088,2031 ev_cn
+spread,nedc_analogue,honda_city,6,2040,2031.0,ev_cn,True,False,0.5663961903862264,2031 ev_cn
+spread,nedc_analogue,honda_city,7,2039,2032.0,ev_cn,True,False,0.3457907820731681,2032 ev_cn
+spread,nedc_analogue,honda_city,8,2038,2033.0,ev_cn,True,False,0.14794274029291793,2033 ev_cn
+spread,nedc_analogue,honda_city,9,2037,2036.0,ev_cn,True,False,1.1559293569055646,2036 ev_cn
+spread,nedc_analogue,honda_city,10,2036,2036.0,ev_cn,False,False,2.201879579565033,2036 ev_cn
+spread,nedc_analogue,honda_city,11,2035,2035.0,ev_cn,False,False,3.1369062916741055,2035 ev_cn
+spread,nedc_analogue,honda_city,12,2034,2034.0,ev_cn,False,False,3.958031583080724,2034 ev_cn
+spread,nedc_analogue,honda_city,13,2033,2033.0,ev_cn,False,False,4.662591487710906,2033 ev_cn
+spread,nedc_analogue,honda_city,14,2032,2032.0,ev_cn,False,False,5.247535687957874,2032 ev_cn
+spread,nedc_analogue,honda_city,15,2031,2031.0,ev_cn,False,False,5.709638045074452,2031 ev_cn
+spread,nedc_analogue,honda_city,16,2030,2030.0,ev_cn,False,True,6.045572127780581,2030 ev_cn
+spread,nedc_analogue,honda_city,17,2029,2029.0,ev_cn,False,True,6.2062535584392995,2029 ev_cn
+spread,nedc_analogue,honda_city,18,2028,2028.0,ev_cn,False,True,6.182912934712682,2028 ev_cn
+spread,nedc_analogue,honda_city,19,2027,2027.0,ev_cn,False,True,5.966266514264219,2027 ev_cn
+full_life,face_value,older_car,0,2046,2026.0,ev_cn,True,True,39.218815998626965,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,1,2045,2026.0,ev_cn,True,True,36.90909383071716,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,2,2044,2026.0,ev_cn,True,True,34.68394660289233,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,3,2043,2026.0,ev_cn,True,True,32.54337431515247,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,4,2042,2026.0,ev_cn,True,True,30.487376967497603,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,5,2041,2026.0,ev_cn,True,True,28.515954559927703,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,6,2040,2026.0,ev_cn,True,True,26.62910709244278,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,7,2039,2026.0,ev_cn,True,True,24.82683456504283,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,8,2038,2026.0,ev_cn,True,True,23.109136977727875,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,9,2037,2026.0,ev_cn,True,True,21.476014330497897,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,10,2036,2026.0,ev_cn,True,True,20.4818046462973,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,11,2035,2026.0,ev_cn,True,True,19.533920762810656,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,12,2034,2026.0,ev_cn,True,True,18.630303110994884,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,13,2033,2026.0,ev_cn,True,True,17.768892121806942,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,14,2032,2026.0,ev_cn,True,True,16.94733400205478,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,15,2031,2026.0,ev_cn,True,True,16.163274958546296,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,16,2030,2026.0,ev_cn,True,True,15.414214086014963,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,17,2029,2026.0,ev_cn,True,True,14.666756943548336,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,18,2028,2026.0,ev_cn,True,True,13.913842151570245,2026 ev_cn; 2046 ev_cn
+full_life,face_value,older_car,19,2027,2026.0,ev_cn,True,True,13.147966994280994,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,0,2046,2026.0,ev_cn,True,True,26.45036876470697,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,1,2045,2026.0,ev_cn,True,True,25.080288648672955,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,2,2044,2026.0,ev_cn,True,True,23.76307613691552,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,3,2043,2026.0,ev_cn,True,True,22.49873122943466,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,4,2042,2026.0,ev_cn,True,True,21.287253926230402,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,5,2041,2026.0,ev_cn,True,True,20.1286442273027,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,6,2040,2026.0,ev_cn,True,True,19.02290213265158,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,7,2039,2026.0,ev_cn,True,True,17.97002764227704,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,8,2038,2026.0,ev_cn,True,True,16.970020756179064,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,9,2037,2026.0,ev_cn,True,True,16.022881474357686,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,10,2036,2026.0,ev_cn,True,True,15.68294781975729,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,11,2035,2026.0,ev_cn,True,True,15.357632630062453,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,12,2034,2026.0,ev_cn,True,True,15.044876336230077,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,13,2033,2026.0,ev_cn,True,True,14.742619369217142,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,14,2032,2026.0,ev_cn,True,True,14.448507935831577,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,15,2031,2026.0,ev_cn,True,True,14.160188242881299,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,16,2030,2026.0,ev_cn,True,True,13.875159385099769,2026 ev_cn; 2046 ev_cn
+full_life,face_value,fleet_average,17,2029,2029.0,ev_cn,False,True,13.633306285480081,2029 ev_cn; 2049 ev_cn
+full_life,face_value,fleet_average,18,2028,2028.0,ev_cn,False,True,13.377229741368666,2028 ev_cn; 2048 ev_cn
+full_life,face_value,fleet_average,19,2027,2027.0,ev_cn,False,True,12.955736965920382,2027 ev_cn; 2047 ev_cn
+full_life,face_value,honda_city,0,2046,2046.0,ev_cn,False,False,4.876231678371213,2046 ev_cn
+full_life,face_value,honda_city,1,2045,2045.0,ev_cn,False,False,5.204083302972771,2045 ev_cn
+full_life,face_value,honda_city,2,2044,2044.0,ev_cn,False,False,5.512694566850774,2044 ev_cn
+full_life,face_value,honda_city,3,2043,2043.0,ev_cn,False,False,5.802065470005248,2043 ev_cn
+full_life,face_value,honda_city,4,2042,2042.0,ev_cn,False,False,6.072196012436152,2042 ev_cn
+full_life,face_value,honda_city,5,2041,2041.0,ev_cn,False,False,6.32308619414353,2041 ev_cn
+full_life,face_value,honda_city,6,2040,2040.0,ev_cn,False,False,6.554736015127346,2040 ev_cn
+full_life,face_value,honda_city,7,2039,2039.0,ev_cn,False,False,6.767145475387622,2039 ev_cn
+full_life,face_value,honda_city,8,2038,2038.0,ev_cn,False,False,6.960314574924342,2038 ev_cn
+full_life,face_value,honda_city,9,2037,2037.0,ev_cn,False,False,7.134243313737523,2037 ev_cn
+full_life,face_value,honda_city,10,2036,2036.0,ev_cn,False,False,7.4678053447561785,2036 ev_cn; 2056 ev_cn
+full_life,face_value,honda_city,11,2035,2035.0,ev_cn,False,False,7.718729983127285,2035 ev_cn; 2055 ev_cn
+full_life,face_value,honda_city,12,2034,2034.0,ev_cn,False,False,7.885344279124718,2034 ev_cn; 2054 ev_cn
+full_life,face_value,honda_city,13,2033,2033.0,ev_cn,False,False,7.9655446054744905,2033 ev_cn; 2053 ev_cn
+full_life,face_value,honda_city,14,2032,2032.0,ev_cn,False,False,7.957428004969828,2032 ev_cn; 2052 ev_cn
+full_life,face_value,honda_city,15,2031,2031.0,ev_cn,False,False,7.858675554063551,2031 ev_cn; 2051 ev_cn
+full_life,face_value,honda_city,16,2030,2030.0,ev_cn,False,True,7.667401692675598,2030 ev_cn; 2050 ev_cn
+full_life,face_value,honda_city,17,2029,2029.0,ev_cn,False,True,7.336069645569012,2029 ev_cn; 2049 ev_cn
+full_life,face_value,honda_city,18,2028,2028.0,ev_cn,False,True,6.8572975160058665,2028 ev_cn; 2048 ev_cn
+full_life,face_value,honda_city,19,2027,2027.0,ev_cn,False,True,6.22340252964966,2027 ev_cn; 2047 ev_cn
+full_life,wltp_era,older_car,0,2046,2026.0,ev_cn,True,True,42.66519163585442,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,1,2045,2026.0,ev_cn,True,True,40.59246812743819,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,2,2044,2026.0,ev_cn,True,True,38.59160152300391,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,3,2043,2026.0,ev_cn,True,True,36.662591822551605,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,4,2042,2026.0,ev_cn,True,True,34.805439026081295,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,5,2041,2026.0,ev_cn,True,True,33.02014313359293,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,6,2040,2026.0,ev_cn,True,True,31.30670414508654,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,7,2039,2026.0,ev_cn,True,True,29.665122060562133,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,8,2038,2026.0,ev_cn,True,True,28.095396880019702,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,9,2037,2026.0,ev_cn,True,True,26.597528603459253,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,10,2036,2026.0,ev_cn,True,True,25.980215975885265,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,11,2035,2026.0,ev_cn,True,True,25.396511112922237,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,12,2034,2026.0,ev_cn,True,True,24.844354445527078,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,13,2033,2026.0,ev_cn,True,True,24.321686404656745,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,14,2032,2026.0,ev_cn,True,True,23.82615319711916,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,15,2031,2026.0,ev_cn,True,True,23.355401029722266,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,16,2030,2026.0,ev_cn,True,True,22.906928997199522,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,17,2029,2026.0,ev_cn,True,True,22.447342658638476,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,18,2028,2026.0,ev_cn,True,True,21.969580634462954,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,older_car,19,2027,2026.0,ev_cn,True,True,21.466140208873256,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,0,2046,2026.0,ev_cn,True,True,29.89674440193443,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,1,2045,2026.0,ev_cn,True,True,28.76366294539398,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,2,2044,2026.0,ev_cn,True,True,27.6707310570271,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,3,2043,2026.0,ev_cn,True,True,26.617948736833796,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,4,2042,2026.0,ev_cn,True,True,25.60531598481409,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,5,2041,2026.0,ev_cn,True,True,24.632832800967932,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,6,2040,2026.0,ev_cn,True,True,23.70049918529535,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,7,2039,2026.0,ev_cn,True,True,22.808315137796335,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,8,2038,2026.0,ev_cn,True,True,21.956280658470906,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,9,2037,2026.0,ev_cn,True,True,21.14439574731906,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,10,2036,2026.0,ev_cn,True,True,21.181359149345273,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,11,2035,2026.0,ev_cn,True,True,21.220222980174036,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,12,2034,2026.0,ev_cn,True,True,21.258927670762272,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,13,2033,2026.0,ev_cn,True,True,21.295413652066937,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,14,2032,2026.0,ev_cn,True,True,21.327327130895956,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,15,2031,2026.0,ev_cn,True,True,21.352314314057267,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,16,2030,2026.0,ev_cn,True,True,21.367874296284317,2026 ev_cn; 2046 ev_cn
+full_life,wltp_era,fleet_average,17,2029,2029.0,ev_cn,False,True,21.413892000570215,2029 ev_cn; 2049 ev_cn
+full_life,wltp_era,fleet_average,18,2028,2028.0,ev_cn,False,True,21.432968224261373,2028 ev_cn; 2048 ev_cn
+full_life,wltp_era,fleet_average,19,2027,2027.0,ev_cn,False,True,21.27391018051265,2027 ev_cn; 2047 ev_cn
+full_life,wltp_era,honda_city,0,2046,2036.0,ev_cn,True,False,8.195357185462958,2036 ev_cn; 2056 ev_cn
+full_life,wltp_era,honda_city,1,2045,2037.0,ev_cn,True,False,8.546735492154792,2037 ev_cn
+full_life,wltp_era,honda_city,2,2044,2037.0,ev_cn,True,False,8.906735492154793,2037 ev_cn
+full_life,wltp_era,honda_city,3,2043,2037.0,ev_cn,True,False,9.266735492154792,2037 ev_cn
+full_life,wltp_era,honda_city,4,2042,2042.0,ev_cn,False,False,9.691291191033267,2042 ev_cn
+full_life,wltp_era,honda_city,5,2041,2041.0,ev_cn,False,False,10.098179495093166,2041 ev_cn
+full_life,wltp_era,honda_city,6,2040,2040.0,ev_cn,False,False,10.475168077235267,2040 ev_cn
+full_life,wltp_era,honda_city,7,2039,2039.0,ev_cn,False,False,10.822256937459565,2039 ev_cn
+full_life,wltp_era,honda_city,8,2038,2038.0,ev_cn,False,False,11.139446075766076,2038 ev_cn
+full_life,wltp_era,honda_city,9,2037,2037.0,ev_cn,False,False,11.426735492154792,2037 ev_cn
+full_life,wltp_era,honda_city,10,2036,2036.0,ev_cn,False,False,12.07618606343963,2036 ev_cn; 2056 ev_cn
+full_life,wltp_era,honda_city,11,2035,2035.0,ev_cn,False,False,12.632339880882688,2035 ev_cn; 2055 ev_cn
+full_life,wltp_era,honda_city,12,2034,2034.0,ev_cn,False,False,13.093523994757817,2034 ev_cn; 2054 ev_cn
+full_life,wltp_era,honda_city,13,2033,2033.0,ev_cn,False,False,13.457634777791037,2033 ev_cn; 2053 ev_cn
+full_life,wltp_era,honda_city,14,2032,2032.0,ev_cn,False,False,13.722769272775583,2032 ev_cn; 2052 ev_cn
+full_life,wltp_era,honda_city,15,2031,2031.0,ev_cn,False,False,13.886608556164273,2031 ev_cn; 2051 ev_cn
+full_life,wltp_era,honda_city,16,2030,2030.0,ev_cn,False,True,13.947267067877046,2030 ev_cn; 2050 ev_cn
+full_life,wltp_era,honda_city,17,2029,2029.0,ev_cn,False,True,13.85720803267692,2029 ev_cn; 2049 ev_cn
+full_life,wltp_era,honda_city,18,2028,2028.0,ev_cn,False,True,13.609049553826019,2028 ev_cn; 2048 ev_cn
+full_life,wltp_era,honda_city,19,2027,2027.0,ev_cn,False,True,13.195108856987774,2027 ev_cn; 2047 ev_cn
+full_life,nedc_analogue,older_car,0,2046,2026.0,ev_cn,True,True,45.93924849122053,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,1,2045,2026.0,ev_cn,True,True,44.09167370932318,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,2,2044,2026.0,ev_cn,True,True,42.303873697109935,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,3,2043,2026.0,ev_cn,True,True,40.575848454580814,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,4,2042,2026.0,ev_cn,True,True,38.9075979817358,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,5,2041,2026.0,ev_cn,True,True,37.2991222785749,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,6,2040,2026.0,ev_cn,True,True,35.750421345098125,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,7,2039,2026.0,ev_cn,True,True,34.2614951813055,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,8,2038,2026.0,ev_cn,True,True,32.832343787196976,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,9,2037,2026.0,ev_cn,True,True,31.462967162772582,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,10,2036,2026.0,ev_cn,True,True,31.20370673899387,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,11,2035,2026.0,ev_cn,True,True,30.965971945528253,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,12,2034,2026.0,ev_cn,True,True,30.747703213332667,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,13,2033,2026.0,ev_cn,True,True,30.54684097336405,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,14,2032,2026.0,ev_cn,True,True,30.361031432430327,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,15,2031,2026.0,ev_cn,True,True,30.18792079733944,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,16,2030,2026.0,ev_cn,True,True,30.02500816282484,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,17,2029,2026.0,ev_cn,True,True,29.838899087974095,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,18,2028,2026.0,ev_cn,True,True,29.622532193211033,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,older_car,19,2027,2026.0,ev_cn,True,True,29.368404762735942,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,0,2046,2026.0,ev_cn,True,True,33.17080125730054,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,1,2045,2026.0,ev_cn,True,True,32.262868527278975,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,2,2044,2026.0,ev_cn,True,True,31.383003231133117,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,3,2043,2026.0,ev_cn,True,True,30.531205368862988,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,4,2042,2026.0,ev_cn,True,True,29.707474940468593,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,5,2041,2026.0,ev_cn,True,True,28.91181194594991,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,6,2040,2026.0,ev_cn,True,True,28.144216385306933,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,7,2039,2026.0,ev_cn,True,True,27.404688258539693,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,8,2038,2026.0,ev_cn,True,True,26.693227565648176,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,9,2037,2026.0,ev_cn,True,True,26.009834306632378,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,10,2036,2026.0,ev_cn,True,True,26.404849912453876,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,11,2035,2026.0,ev_cn,True,True,26.78968381278005,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,12,2034,2026.0,ev_cn,True,True,27.16227643856786,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,13,2033,2026.0,ev_cn,True,True,27.52056822077424,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,14,2032,2026.0,ev_cn,True,True,27.862205366207125,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,15,2031,2026.0,ev_cn,True,True,28.184834081674442,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,16,2030,2026.0,ev_cn,True,True,28.485953461909638,2026 ev_cn; 2046 ev_cn
+full_life,nedc_analogue,fleet_average,17,2029,2029.0,ev_cn,False,True,28.805448429905848,2029 ev_cn; 2049 ev_cn
+full_life,nedc_analogue,fleet_average,18,2028,2028.0,ev_cn,False,True,29.08591978300944,2028 ev_cn; 2048 ev_cn
+full_life,nedc_analogue,fleet_average,19,2027,2027.0,ev_cn,False,True,29.176174734375337,2027 ev_cn; 2047 ev_cn
+full_life,nedc_analogue,honda_city,0,2046,2030.0,ev_cn,True,True,13.258960547589519,2030 ev_cn; 2050 ev_cn
+full_life,nedc_analogue,honda_city,1,2045,2030.0,ev_cn,True,True,13.395415890907287,2030 ev_cn; 2050 ev_cn
+full_life,nedc_analogue,honda_city,2,2044,2031.0,ev_cn,True,False,13.543991987815543,2031 ev_cn; 2051 ev_cn
+full_life,nedc_analogue,honda_city,3,2043,2031.0,ev_cn,True,False,13.705541570623486,2031 ev_cn; 2051 ev_cn
+full_life,nedc_analogue,honda_city,4,2042,2032.0,ev_cn,True,False,13.891070084726072,2032 ev_cn; 2052 ev_cn
+full_life,nedc_analogue,honda_city,5,2041,2034.0,ev_cn,True,False,14.107057309904993,2034 ev_cn; 2054 ev_cn
+full_life,nedc_analogue,honda_city,6,2040,2037.0,ev_cn,True,False,14.424603061651208,2037 ev_cn
+full_life,nedc_analogue,honda_city,7,2039,2037.0,ev_cn,True,False,14.784603061651207,2037 ev_cn
+full_life,nedc_analogue,honda_city,8,2038,2037.0,ev_cn,True,False,15.144603061651207,2037 ev_cn
+full_life,nedc_analogue,honda_city,9,2037,2037.0,ev_cn,False,False,15.504603061651208,2037 ev_cn
+full_life,nedc_analogue,honda_city,10,2036,2036.0,ev_cn,False,False,16.454147746188923,2036 ev_cn; 2056 ev_cn
+full_life,nedc_analogue,honda_city,11,2035,2035.0,ev_cn,False,False,17.300269283750318,2035 ev_cn; 2055 ev_cn
+full_life,nedc_analogue,honda_city,12,2034,2034.0,ev_cn,False,False,18.04129472460927,2034 ev_cn; 2054 ev_cn
+full_life,nedc_analogue,honda_city,13,2033,2033.0,ev_cn,False,False,18.675120441491774,2033 ev_cn; 2053 ev_cn
+full_life,nedc_analogue,honda_city,14,2032,2032.0,ev_cn,False,False,19.199843477191067,2032 ev_cn; 2052 ev_cn
+full_life,nedc_analogue,honda_city,15,2031,2031.0,ev_cn,False,False,19.613144908159963,2031 ev_cn; 2051 ev_cn
+full_life,nedc_analogue,honda_city,16,2030,2030.0,ev_cn,False,True,19.913139174318417,2030 ev_cn; 2050 ev_cn
+full_life,nedc_analogue,honda_city,17,2029,2029.0,ev_cn,False,True,20.05228950042946,2029 ev_cn; 2049 ev_cn
+full_life,nedc_analogue,honda_city,18,2028,2028.0,ev_cn,False,True,20.023213989755167,2028 ev_cn; 2048 ev_cn
+full_life,nedc_analogue,honda_city,19,2027,2027.0,ev_cn,False,True,19.81822986795903,2027 ev_cn; 2047 ev_cn

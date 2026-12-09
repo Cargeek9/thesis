@@ -1,0 +1,37 @@
+per_car_life,thai_grid,gap_case,crossover_vs_hybrid,at_or_before_2026
+survival (default),main,face_value,2026.0,True
+survival (default),main,wltp_era,2026.0,True
+survival (default),main,nedc_analogue,2026.0,True
+survival (default),base,face_value,,False
+survival (default),base,wltp_era,2037.0,False
+survival (default),base,nedc_analogue,2026.0,True
+survival (default),vre_plus,face_value,2028.0,False
+survival (default),vre_plus,wltp_era,2026.0,True
+survival (default),vre_plus,nedc_analogue,2026.0,True
+survival (default),vre_plus_bess,face_value,2027.0,False
+survival (default),vre_plus_bess,wltp_era,2026.0,True
+survival (default),vre_plus_bess,nedc_analogue,2026.0,True
+fixed 16 yr (P66),main,face_value,2027.0,False
+fixed 16 yr (P66),main,wltp_era,2026.0,True
+fixed 16 yr (P66),main,nedc_analogue,2026.0,True
+fixed 16 yr (P66),base,face_value,,False
+fixed 16 yr (P66),base,wltp_era,,False
+fixed 16 yr (P66),base,nedc_analogue,2028.0,False
+fixed 16 yr (P66),vre_plus,face_value,2030.0,False
+fixed 16 yr (P66),vre_plus,wltp_era,2026.0,True
+fixed 16 yr (P66),vre_plus,nedc_analogue,2026.0,True
+fixed 16 yr (P66),vre_plus_bess,face_value,2029.0,False
+fixed 16 yr (P66),vre_plus_bess,wltp_era,2026.0,True
+fixed 16 yr (P66),vre_plus_bess,nedc_analogue,2026.0,True
+fixed 20 yr (P66),main,face_value,2026.0,True
+fixed 20 yr (P66),main,wltp_era,2026.0,True
+fixed 20 yr (P66),main,nedc_analogue,2026.0,True
+fixed 20 yr (P66),base,face_value,,False
+fixed 20 yr (P66),base,wltp_era,2037.0,False
+fixed 20 yr (P66),base,nedc_analogue,2027.0,False
+fixed 20 yr (P66),vre_plus,face_value,2029.0,False
+fixed 20 yr (P66),vre_plus,wltp_era,2026.0,True
+fixed 20 yr (P66),vre_plus,nedc_analogue,2026.0,True
+fixed 20 yr (P66),vre_plus_bess,face_value,2028.0,False
+fixed 20 yr (P66),vre_plus_bess,wltp_era,2026.0,True
+fixed 20 yr (P66),vre_plus_bess,nedc_analogue,2026.0,True

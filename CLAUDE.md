@@ -315,11 +315,14 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
 
 ## Project layout
 
+    README.md                 overview for readers (advisor); this file is the design log
+    data/README.md            every data file: columns, sources, how it is read
     data/register.csv, data/sources.csv, data/grid_paths.csv
     data/raw/dlt/             DLT registration files (stock, age snapshots, new cars)
     src/thesis/dlt_data.py    load DLT รย.1 stock, age bands, new registrations
     src/thesis/fleet.py       survival curve, age rebuild and calibration, fleet stock model
     src/thesis/params.py      load register, look up by ID
+    src/thesis/scenarios.py   text-cell cases from the register (cited by ID), build switches
     src/thesis/grids.py       grid intensity by country, scenario, year
     src/thesis/vehicles.py    per-km and production emissions by car
     src/thesis/individual.py  payback; dynamic program for replacement timing
@@ -340,9 +343,8 @@ Individual emissions of pathway p with replacement in year s (t0 = 2026, horizon
       sensitivities.py        L = 20 survival, windows 2050/2055/2080, per-car survival
                               vs fixed 16/20-year lives
       _figs.py                shared style (fixed color per car type)
-    outputs/                  generated tables (gitignored)
-    app/                      Streamlit interface (later; calls src functions only)
-    docs/                     proposal, ChatGPT handoff
+    outputs/                  generated figures and tables (committed; rerun scripts to refresh)
+    app/                      Streamlit interface (later, not yet created; calls src functions only)
 
 Commands: `uv run pytest` to test; `uv run python scripts/<name>.py` for figures.
 Build order: params -> grids -> vehicles -> individual -> dlt_data -> fleet -> aggregate -> costs -> app.

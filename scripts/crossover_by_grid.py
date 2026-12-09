@@ -15,7 +15,6 @@ Run: uv run python scripts/crossover_by_grid.py
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
-import numpy as np
 import pandas as pd
 
 import _figs as G
